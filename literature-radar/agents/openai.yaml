@@ -1,0 +1,6 @@
+interface:
+  display_name: "Literature Radar"
+  short_description: "Venue-balanced Chinese literature radar"
+  default_prompt: "Use $literature-radar with references/executable-prompt.md to run a venue-balanced accepted-only CCF-A/CAS Top literature radar for the user-provided scope: ask preflight questions if scope/time/frequency/count/venue mix are missing, find official PDFs, read each paper, write long Chinese summaries, save to Obsidian 每日自动爬取/YYYY-MM-DD, and send the same Markdown report by Gmail."
+
+

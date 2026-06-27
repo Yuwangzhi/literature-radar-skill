@@ -1,0 +1,29 @@
+# Local configuration and outputs
+config.local.toml
+*.local.toml
+outputs/
+literature-radar-output/
+
+# Downloaded or generated paper artifacts
+pdfs/
+论文卡片/
+_运行数据/
+download_report.csv
+candidates.json
+refs_raw.json
+refs_validated.json
+digest.md
+email_manifest.json
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

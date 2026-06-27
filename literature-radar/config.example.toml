@@ -1,0 +1,149 @@
+# Copy this file to config.local.toml and edit. config.local.toml is gitignored.
+# Environment variables (REF_DOWNLOADER_*) override these values.
+
+[crossref]
+# Crossref polite-pool identifier. Replace with your email — helps API priority.
+# If left as the placeholder, the wrapper prints a warning at startup.
+mailto = "your.email@example.com"
+
+[browser]
+# Edge persistent profile directory.
+# Empty = OS default (Windows: %LOCALAPPDATA%\Microsoft\Edge\User Data)
+# This tool launches that profile, so close all Edge windows before running.
+edge_profile_dir = ""
+# Set to true to launch Edge with extensions disabled (useful for debugging
+# extension-induced page-load issues).
+disable_extensions = false
+
+[institution]
+# Optional: institutional SSO patterns.
+# Leave all lists empty for vanilla open-internet use (no SSO at your org).
+# Adding your university's SSO host/title enables auth-redirect detection during
+# downloads, so the script knows when a paywalled link bounced you to login
+# instead of treating that as a failed PDF.
+#
+# Example for a university with SSO:
+#   auth_hosts          = ["sso.your-uni.edu", "idp.your-uni.edu"]
+#   auth_url_fragments  = ["oauth", "saml", "shibboleth"]
+#   auth_page_titles    = ["Your University Single Sign-On"]
+#   auth_loading_titles = []
+#   ignored_access_dois = ["10.xxxx/yyyyy"]   # DOIs you know are paywalled
+#
+# NOTE: auth_loading_titles is ALSO consumed by the AIP/AVS publisher
+# loading-page detection path (it shares the same "Please wait" string detection
+# as some SSO loading pages). The script also bakes in a small AIP/AVS-specific
+# string that should not be removed; only add entries here if your institution
+# has SSO loading text not already covered.
+auth_hosts          = []
+auth_url_fragments  = []
+auth_page_titles    = []
+auth_loading_titles = []
+ignored_access_dois = []
+
+[user]
+# Optional: DOIs you have personally verified to have no supplementary
+# material. Refs with these DOIs get `si_status=not_applicable (verified_no_si)`
+# in the report instead of `not_found` — useful when re-running the same
+# project and you don't want the SI capture path to keep retrying refs you
+# already know are SI-less. Comparisons are case-insensitive.
+#
+# Example:
+#   verified_no_si_dois = [
+#       "10.1021/acs.chemrev.0c01088",
+#       "10.1039/c7sm01253e",
+#   ]
+verified_no_si_dois = []
+
+[search]
+# Daily discovery topics. The radar searches official metadata APIs first,
+# then passes DOI records into the publisher downloader. ArXiv-only records are
+# filtered out unless a published DOI is discovered.
+# The script expands these base topics with per-venue queries from
+# references/venue_targets.toml before discovery.
+topics = [
+  "time series forecasting machine learning",
+  "temporal data representation learning",
+  "sequential anomaly detection foundation model",
+]
+days = 14
+limit = 10
+latest_limit = 7
+classic_limit = 3
+per_topic = 120
+# daily: 7 latest papers + 3 classic papers, with automatic duplicate
+# exclusion from Obsidian and prior official outputs.
+# latest: recent accepted/published/early-access papers only
+# classic: highly cited accepted/published foundational papers after domain
+# relevance filtering
+# balanced: query latest and classic pools, then dedupe
+# All modes filter out papers that do not match the configured scope,
+# time-series modeling/forecasting, graph models, temporal graphs, LLMs,
+# foundation models, or related task keywords.
+mode = "daily"
+allowed_buckets = ["ccf-a", "cas-top-q1-q2"]
+max_per_venue = 2
+max_targeted_topics = 80
+
+[venue_targets]
+# Canonical source list for CCF-A / CAS Top / arXiv discovery-only leads.
+# Human-readable version: references/venue-targets.md
+# Machine-readable version used by literature_radar.py:
+path = "references/venue_targets.toml"
+
+[venue_rules]
+# Legacy override only. Normal daily runs use references/venue_targets.toml.
+# Use --no-venue-targets or --venue-rules only for debugging/migration.
+exclude = [
+  "symposium series",
+  "workshop",
+  "companion",
+  "adjunct",
+  "extended abstracts",
+  "poster",
+]
+ccf-a = [
+  "international conference on machine learning",
+  "icml",
+  "neural information processing systems",
+  "neurips",
+  "international conference on learning representations",
+  "iclr",
+  "knowledge discovery and data mining",
+  "acm sigkdd",
+  "the web conference",
+  "acm web conference",
+  "sigir",
+  "acl",
+  "emnlp",
+]
+cas-top-q1-q2 = [
+  "acm computing surveys",
+  "acm transactions on knowledge discovery from data",
+  "engineering applications of artificial intelligence",
+  "frontiers of computer science",
+  "ieee transactions on knowledge and data engineering",
+  "ieee transactions on neural networks and learning systems",
+  "ieee transactions on artificial intelligence",
+  "ieee transactions on big data",
+  "information sciences",
+  "expert systems with applications",
+  "knowledge-based systems",
+  "neural networks",
+  "neurocomputing",
+  "pattern recognition",
+  "international journal of forecasting",
+  "journal of forecasting",
+  "decision support systems",
+]
+
+[email]
+# literature_radar.py reads SMTP values from environment variables, not from
+# this file, so secrets do not sit in the skill directory:
+#   LITRADAR_SMTP_HOST
+#   LITRADAR_SMTP_PORT
+#   LITRADAR_SMTP_USER
+#   LITRADAR_SMTP_PASSWORD
+#   LITRADAR_SMTP_FROM
+to = ""
+
+

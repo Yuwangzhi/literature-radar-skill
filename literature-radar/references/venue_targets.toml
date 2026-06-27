@@ -1,0 +1,238 @@
+[metadata]
+version = "2026-06-27"
+description = "Literature radar target venue list. Search must load this file before discovery, preserve source-family balance, and select accepted/published official versions only."
+priority = ["ccf-a", "cas-top-q1-q2"]
+discovery_only = ["arxiv"]
+provenance = [
+  "CCF official categories: https://www.ccf.org.cn/Academic_Evaluation/By_category/",
+  "CCF DM/CS category: https://www.ccf.org.cn/Academic_Evaluation/DM_CS/",
+  "CCF cross/comprehensive/emerging category: https://www.ccf.org.cn/Academic_Evaluation/Cross_Compre_Emerging/",
+  "CAS journal partition official site: https://www.fenqubiao.com/",
+  "2025 CAS Top reference tables are used only as auxiliary checks, not as the sole truth.",
+]
+
+[groups.ccf-a-data-conf]
+label = "CCF-A data mining / retrieval / database conferences"
+bucket = "ccf-a"
+source_family = "ccf-a-data-conf"
+priority = 1
+fallback_only = false
+patterns = [
+  "acm sigkdd",
+  "knowledge discovery and data mining",
+  "kdd",
+  "the web conference",
+  "acm web conference",
+  "world wide web conference",
+  "world wide web",
+  "www",
+  "sigir",
+  "sigmod",
+  "vldb",
+  "very large data bases",
+  "ieee international conference on data engineering",
+  "icde",
+]
+venues = [
+  "KDD",
+  "WWW/The Web Conference",
+  "SIGIR",
+  "SIGMOD",
+  "VLDB",
+  "ICDE",
+]
+query_terms = [
+  "KDD time series forecasting",
+  "KDD temporal graph neural network",
+  "The Web Conference time series",
+  "WWW temporal graph learning",
+  "SIGIR time series retrieval",
+  "SIGMOD time series forecasting database",
+  "VLDB time series forecasting database",
+  "ICDE time series forecasting",
+  "ICDE graph time series forecasting",
+]
+
+[groups.ccf-a-ai-ml-conf]
+label = "CCF-A AI / ML / NLP conferences"
+bucket = "ccf-a"
+source_family = "ccf-a-ai-ml-conf"
+priority = 2
+fallback_only = false
+patterns = [
+  "aaai conference on artificial intelligence",
+  "aaai",
+  "international joint conference on artificial intelligence",
+  "ijcai",
+  "international conference on machine learning",
+  "icml",
+  "neural information processing systems",
+  "neurips",
+  "nips",
+  "international conference on learning representations",
+  "iclr",
+  "annual meeting of the association for computational linguistics",
+  "acl",
+  "empirical methods in natural language processing",
+  "emnlp",
+]
+venues = [
+  "AAAI",
+  "IJCAI",
+  "ICML",
+  "NeurIPS",
+  "ICLR",
+  "ACL",
+  "EMNLP",
+]
+query_terms = [
+  "AAAI multivariate time series forecasting",
+  "AAAI temporal sequence prediction",
+  "IJCAI time series forecasting",
+  "IJCAI temporal graph neural network",
+  "ICML time series forecasting uncertainty",
+  "ICML time series forecasting foundation model",
+  "NeurIPS time series foundation model",
+  "NeurIPS time series graph",
+  "ICLR time series forecasting transformer",
+  "ICLR time series foundation model",
+  "ACL temporal data large language model",
+  "EMNLP time series large language model",
+]
+
+[groups.ccf-a-journals]
+label = "CCF-A journals"
+bucket = "ccf-a"
+source_family = "ccf-a-journal"
+priority = 3
+fallback_only = false
+patterns = [
+  "ieee transactions on knowledge and data engineering",
+  "tkde",
+  "acm transactions on information systems",
+  "tois",
+  "acm transactions on knowledge discovery from data",
+  "tkdd",
+  "acm transactions on intelligent systems and technology",
+  "tist",
+  "journal of machine learning research",
+  "jmlr",
+  "ieee transactions on pattern analysis and machine intelligence",
+  "tpami",
+  "ieee transactions on neural networks and learning systems",
+  "tnnls",
+  "ieee transactions on artificial intelligence",
+  "tai",
+  "artificial intelligence",
+  "acm computing surveys",
+]
+venues = [
+  "IEEE TKDE",
+  "ACM TOIS",
+  "ACM TKDD",
+  "ACM TIST",
+  "JMLR",
+  "IEEE TPAMI",
+  "IEEE TNNLS",
+  "IEEE TAI",
+  "Artificial Intelligence",
+  "ACM Computing Surveys",
+]
+query_terms = [
+  "TKDE graph time series forecasting",
+  "TKDE time series forecasting",
+  "TNNLS multivariate time series forecasting",
+  "TNNLS time series forecasting neural networks",
+  "TPAMI time series representation learning",
+  "TPAMI graph neural network time series",
+  "IEEE Transactions on Big Data time series",
+  "TAI time series foundation model",
+  "JMLR time series forecasting uncertainty",
+  "ACM Computing Surveys time series forecasting foundation model",
+]
+
+[groups.cas-top-q1-q2]
+label = "CAS Q1/Q2 Top journal targets"
+bucket = "cas-top-q1-q2"
+source_family = "cas-top-journal"
+priority = 4
+fallback_only = false
+patterns = [
+  "ieee transactions on knowledge and data engineering",
+  "ieee transactions on neural networks and learning systems",
+  "ieee transactions on pattern analysis and machine intelligence",
+  "ieee transactions on artificial intelligence",
+  "ieee transactions on big data",
+  "acm computing surveys",
+  "information sciences",
+  "expert systems with applications",
+  "knowledge-based systems",
+  "pattern recognition",
+  "neural networks",
+  "neurocomputing",
+  "international journal of forecasting",
+  "journal of forecasting",
+  "decision support systems",
+  "european journal of operational research",
+  "ejor",
+  "omega",
+  "management science",
+  "operations research",
+]
+venues = [
+  "IEEE TKDE",
+  "IEEE TNNLS",
+  "IEEE TPAMI",
+  "IEEE TAI",
+  "IEEE TBD",
+  "ACM Computing Surveys",
+  "Information Sciences",
+  "Expert Systems with Applications",
+  "Knowledge-Based Systems",
+  "Pattern Recognition",
+  "Neural Networks",
+  "Neurocomputing",
+  "International Journal of Forecasting",
+  "Journal of Forecasting",
+  "Decision Support Systems",
+  "EJOR",
+  "Omega",
+  "Management Science",
+  "Operations Research",
+]
+query_terms = [
+  "International Journal of Forecasting deep forecasting time series",
+  "Journal of Forecasting time series deep learning",
+  "Information Sciences multivariate time series forecasting",
+  "Expert Systems with Applications time series forecasting deep learning",
+  "Knowledge-Based Systems time series graph neural network",
+  "Pattern Recognition time series representation learning",
+  "Neural Networks multivariate time series forecasting",
+  "Neurocomputing time series foundation model",
+  "Decision Support Systems time series forecasting machine learning",
+  "EJOR time series forecasting",
+  "Omega operations research time series forecasting",
+  "Management Science machine learning forecasting",
+  "Operations Research time series forecasting",
+]
+
+[groups.arxiv]
+label = "arXiv discovery-only targets"
+bucket = "arxiv"
+source_family = "arxiv"
+priority = 5
+fallback_only = true
+patterns = [
+  "arxiv",
+]
+venues = [
+  "arXiv",
+]
+query_terms = [
+  "arXiv time series foundation model",
+  "arXiv temporal graph neural network",
+  "arXiv time series large language model",
+  "arXiv multivariate time series anomaly detection",
+]
+
+

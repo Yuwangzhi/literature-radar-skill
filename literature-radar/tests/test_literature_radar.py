@@ -31,9 +31,17 @@ from literature_radar import (  # noqa: E402
     build_openalex_params,
     select_diverse_candidates,
     select_family_balanced_candidates,
+    ensure_venue_group_coverage,
+    daily_required_venue_groups,
+    build_weekday_focus_topics,
+    weekday_focus_venues,
     sort_candidates_for_mode,
     domain_relevance_score,
+    research_priority_tier,
+    research_priority_label,
     venue_rules_from_targets,
+    write_email_summary,
+    write_interactive_html,
     write_obsidian_copy,
     write_report,
 )
@@ -43,9 +51,34 @@ def test_normalize_doi_strips_wrappers_urls_and_fullwidth_slash():
     assert normalize_doi("{https://doi.org/10.1145／3774904.3792829}.") == "10.1145/3774904.3792829"
 
 
-def test_daily_defaults_request_ten_papers():
-    assert literature_radar.DAILY_LATEST_LIMIT == 7
-    assert literature_radar.DAILY_CLASSIC_LIMIT == 3
+def test_daily_defaults_request_fifteen_papers():
+    assert literature_radar.DAILY_LATEST_LIMIT == 11
+    assert literature_radar.DAILY_CLASSIC_LIMIT == 4
+
+
+def test_sunday_weekday_focus_adds_core_conferences_and_tkde_tnnls():
+    run_date = date(2026, 7, 5)  # Sunday in Asia/Shanghai automation context.
+
+    assert weekday_focus_venues(run_date) == (
+        "NeurIPS/NIPS",
+        "WWW/The Web Conference",
+        "ICML",
+        "ICLR",
+        "TKDE",
+        "TNNLS",
+    )
+    topics = build_weekday_focus_topics(run_date)
+    joined = "\n".join(topics)
+    assert "NeurIPS/NIPS financial time series forecasting" in joined
+    assert "WWW/The Web Conference financial time series multi-agent systems" in joined
+    assert "TKDE LLM agents for financial time series" in joined
+    assert "TNNLS multi-agent stock market prediction" in joined
+
+
+def test_daily_required_venue_groups_always_include_nips_www_icml_iclr():
+    labels = [label for label, _ in daily_required_venue_groups(date(2026, 7, 1))]
+
+    assert labels[:4] == ["NeurIPS/NIPS", "WWW/The Web Conference", "ICML", "ICLR"]
 
 
 def test_is_arxiv_like_rejects_arxiv_doi_and_host():
@@ -56,16 +89,16 @@ def test_is_arxiv_like_rejects_arxiv_doi_and_host():
 def test_accepted_only_filter_rejects_review_and_arxiv_only_candidates():
     accepted = {
         "doi": "10.1145/3774904.3792829",
-        "title": "Accepted time series forecasting paper",
+        "title": "Accepted financial time series forecasting paper",
         "venue": "Proceedings of the ACM Web Conference 2026",
         "venue_bucket": "ccf-a",
         "accepted_by_rule": True,
         "official_url": "https://dl.acm.org/doi/10.1145/3774904.3792829",
     }
-    under_review = dict(accepted, title="Time series forecasting under review", status="under review")
+    under_review = dict(accepted, title="Financial time series forecasting under review", status="under review")
     arxiv_only = {
         "doi": "10.48550/arXiv.2501.13041",
-        "title": "Time series forecasting graph model",
+        "title": "Financial time series forecasting graph model",
         "venue": "arXiv",
         "accepted_by_rule": True,
         "official_url": "https://arxiv.org/abs/2501.13041",
@@ -82,7 +115,7 @@ def test_openalex_candidate_uses_official_location_and_venue_rules():
     work = {
         "id": "https://openalex.org/W123",
         "doi": "https://doi.org/10.1145/3774904.3792829",
-        "title": "Delay-Aware Graph Neural Stochastic Differential Equations for Time Series Modeling and Forecasting",
+        "title": "Delay-Aware Graph Neural Stochastic Differential Equations for Financial Time Series Modeling and Forecasting",
         "publication_date": "2026-04-13",
         "publication_year": 2026,
         "primary_location": {
@@ -96,7 +129,7 @@ def test_openalex_candidate_uses_official_location_and_venue_rules():
         ],
     }
 
-    candidate = candidate_from_openalex_work(work, "time series graph", rules)
+    candidate = candidate_from_openalex_work(work, "financial time series graph", rules)
 
     assert candidate["doi"] == "10.1145/3774904.3792829"
     assert candidate["official_url"] == "https://dl.acm.org/doi/10.1145/3774904.3792829"
@@ -124,9 +157,9 @@ def test_venue_target_loader_reads_required_groups():
 def test_build_targeted_topics_queries_each_venue_group():
     targets = load_venue_targets()
 
-    topics = build_targeted_topics(["time series forecasting"], targets, max_topics=20)
+    topics = build_targeted_topics(["financial time series forecasting"], targets, max_topics=20)
 
-    assert any("KDD" in topic and "time series" in topic for topic in topics)
+    assert any("KDD" in topic and "financial time series" in topic for topic in topics)
     assert any("International Journal of Forecasting" in topic for topic in topics)
     assert any("arXiv" in topic for topic in topics)
 
@@ -146,7 +179,7 @@ def test_openalex_candidate_rejects_symposium_false_positive():
         "authorships": [],
     }
 
-    candidate = candidate_from_openalex_work(work, "time series", rules)
+    candidate = candidate_from_openalex_work(work, "financial time series", rules)
 
     assert candidate["accepted_by_rule"] is False
     assert candidate["venue_bucket"] == ""
@@ -156,7 +189,7 @@ def test_select_candidates_dedupes_filters_and_limits():
     rules = load_default_venue_rules()
     accepted = {
         "doi": "10.1145/3774904.3792829",
-        "title": "Accepted Time Series Forecasting Paper",
+        "title": "Accepted Financial Time Series Forecasting Paper",
         "publication_date": "2026-04-13",
         "official_url": "https://dl.acm.org/doi/10.1145/3774904.3792829",
         "accepted_by_rule": True,
@@ -172,7 +205,7 @@ def test_select_candidates_dedupes_filters_and_limits():
 
     selected = select_candidates([arxiv, accepted, duplicate], rules, limit=5)
 
-    assert [c["title"] for c in selected] == ["Accepted Time Series Forecasting Paper"]
+    assert [c["title"] for c in selected] == ["Accepted Financial Time Series Forecasting Paper"]
 
 
 def test_resolve_arxiv_candidate_to_published_version():
@@ -202,7 +235,7 @@ def test_resolve_arxiv_candidate_to_published_version():
 def test_keep_arxiv_when_no_published_version_exists():
     candidate = {
         "doi": "10.48550/arXiv.2501.13041",
-        "title": "Arxiv only time series forecasting graph paper",
+        "title": "Arxiv only financial time series forecasting graph paper",
         "publication_date": "2025-05-20",
         "official_url": "https://arxiv.org/abs/2501.13041",
         "accepted_by_rule": True,
@@ -224,7 +257,7 @@ def test_write_refs_raw_creates_mode_b_project(tmp_path):
             "year": 2026,
             "venue": "Proceedings of the ACM Web Conference 2026",
             "official_url": "https://dl.acm.org/doi/10.1145/3774904.3792829",
-            "source_query": "time series graph",
+            "source_query": "financial time series graph",
         }
     ]
 
@@ -239,19 +272,19 @@ def test_write_refs_raw_creates_mode_b_project(tmp_path):
 def test_heuristic_summary_extracts_abstract_and_conclusion_signals():
     text = """
     Abstract
-    We propose a domain-aware graph neural model for time series forecasting.
+    We propose a market-aware graph neural model for financial time series forecasting.
     The model combines dynamic correlations and temporal state space layers.
     Introduction
-    Many temporal prediction methods ignore temporal structure.
+    Many stock prediction methods ignore market structure.
     Conclusion
-    Experiments on benchmark datasets show improved forecasting accuracy.
+    Experiments on CSI300 and S&P500 show improved risk-adjusted returns.
     Future work will include news and limit-order-book data.
     """
 
     summary = heuristic_summary(text)
 
-    assert "domain-aware graph neural model" in summary["abstract"]
-    assert "improved forecasting accuracy" in summary["findings"]
+    assert "market-aware graph neural model" in summary["abstract"]
+    assert "improved risk-adjusted returns" in summary["findings"]
 
 
 def test_build_openalex_params_latest_uses_publication_date_filter():
@@ -305,6 +338,16 @@ def test_domain_relevance_filters_generic_metric_paper():
     assert domain_relevance_score(relevant) > 0
 
 
+def test_domain_relevance_recognizes_financial_multi_agent_scope():
+    candidate = {
+        "title": "金融时序多智能体大模型系统用于股票市场预测",
+        "abstract": "We study LLM agents for financial time series and multi-agent stock market prediction.",
+        "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    }
+
+    assert domain_relevance_score(candidate) >= 6
+
+
 def test_select_candidates_skips_highly_cited_but_irrelevant_classic():
     rules = load_default_venue_rules()
     generic = {
@@ -355,7 +398,7 @@ def test_select_candidates_honors_allowed_bucket_priority_over_ccf_b():
         },
         {
             "doi": "10.48550/arxiv.2407.18519",
-            "title": "Temporal-Correlation Graph Pre-trained Network for Time Series Forecasting",
+            "title": "Temporal-Correlation Graph Pre-trained Network for Stock Forecasting",
             "venue_bucket": "",
             "accepted_by_rule": False,
             "arxiv_fallback": True,
@@ -383,7 +426,7 @@ def test_select_diverse_candidates_limits_same_venue_when_possible():
     candidates = [
         {
             "doi": f"10.1145/kdd{i}",
-            "title": f"KDD Time Series Forecasting Paper {i}",
+            "title": f"KDD Financial Time Series Forecasting Paper {i}",
             "venue": "KDD",
             "venue_bucket": "ccf-a",
             "accepted_by_rule": True,
@@ -394,7 +437,7 @@ def test_select_diverse_candidates_limits_same_venue_when_possible():
     ] + [
         {
             "doi": "10.1145/www1",
-            "title": "WWW Time Series Forecasting Paper",
+            "title": "WWW Financial Time Series Forecasting Paper",
             "venue": "The Web Conference",
             "venue_bucket": "ccf-a",
             "accepted_by_rule": True,
@@ -403,7 +446,7 @@ def test_select_diverse_candidates_limits_same_venue_when_possible():
         },
         {
             "doi": "10.1145/www2",
-            "title": "Second WWW Time Series Forecasting Paper",
+            "title": "Second WWW Financial Time Series Forecasting Paper",
             "venue": "The Web Conference",
             "venue_bucket": "ccf-a",
             "accepted_by_rule": True,
@@ -412,7 +455,7 @@ def test_select_diverse_candidates_limits_same_venue_when_possible():
         },
         {
             "doi": "10.5555/icml1",
-            "title": "ICML Time Series Forecasting Paper",
+            "title": "ICML Financial Time Series Forecasting Paper",
             "venue": "ICML",
             "venue_bucket": "ccf-a",
             "accepted_by_rule": True,
@@ -421,7 +464,7 @@ def test_select_diverse_candidates_limits_same_venue_when_possible():
         },
         {
             "doi": "10.5555/icml2",
-            "title": "Second ICML Time Series Forecasting Paper",
+            "title": "Second ICML Financial Time Series Forecasting Paper",
             "venue": "ICML",
             "venue_bucket": "ccf-a",
             "accepted_by_rule": True,
@@ -444,7 +487,7 @@ def test_select_family_balanced_candidates_enforces_conference_and_journal_mix()
         candidates.append(
             {
                 "doi": f"10.1145/kdd{index}",
-                "title": f"KDD time series forecasting paper {index}",
+                "title": f"KDD financial time series forecasting paper {index}",
                 "venue": "Proceedings of the ACM SIGKDD Conference on Knowledge Discovery and Data Mining",
                 "venue_bucket": "ccf-a",
                 "source_family": "ccf-a-data-conf",
@@ -475,7 +518,7 @@ def test_select_family_balanced_candidates_enforces_conference_and_journal_mix()
             },
             {
                 "doi": "10.1016/ijf1",
-                "title": "International Journal of Forecasting time series paper",
+                "title": "International Journal of Forecasting financial time series paper",
                 "venue": "International Journal of Forecasting",
                 "venue_bucket": "cas-top-q1-q2",
                 "source_family": "cas-top-journal",
@@ -494,6 +537,46 @@ def test_select_family_balanced_candidates_enforces_conference_and_journal_mix()
     assert groups.count("ccf-a-data-conf") == 1
     assert groups.count("ccf-a-ai-ml-conf") == 2
     assert groups.count("journal") == 2
+
+
+def test_ensure_venue_group_coverage_replaces_tail_with_required_venues():
+    def candidate(doi, venue, title=None, family="ccf-a-ai-ml-conf"):
+        return {
+            "doi": doi,
+            "title": title or f"{venue} financial time series forecasting paper",
+            "venue": venue,
+            "venue_bucket": "ccf-a",
+            "source_family": family,
+            "accepted_by_rule": True,
+            "publication_date": "2026-06-20",
+        }
+
+    selected = [
+        candidate("10.1000/kdd1", "KDD", family="ccf-a-data-conf"),
+        candidate("10.1000/kdd2", "KDD", family="ccf-a-data-conf"),
+        candidate("10.1000/aaai1", "AAAI"),
+        candidate("10.1000/tkde1", "IEEE Transactions on Knowledge and Data Engineering", family="ccf-a-journal"),
+    ]
+    eligible = selected + [
+        candidate("10.1000/neurips1", "NeurIPS"),
+        candidate("10.1000/www1", "The Web Conference", family="ccf-a-data-conf"),
+        candidate("10.1000/icml1", "International Conference on Machine Learning"),
+        candidate("10.1000/iclr1", "International Conference on Learning Representations"),
+    ]
+
+    rebalanced = ensure_venue_group_coverage(
+        selected,
+        eligible,
+        required_groups=daily_required_venue_groups(date(2026, 7, 5))[:4],
+        limit=4,
+        max_per_venue=2,
+    )
+    venues = "\n".join(candidate["venue"] for candidate in rebalanced)
+
+    assert "NeurIPS" in venues
+    assert "The Web Conference" in venues
+    assert "International Conference on Machine Learning" in venues
+    assert "International Conference on Learning Representations" in venues
 
 
 def test_load_exclusion_file_reads_dois_and_titles(tmp_path):
@@ -541,7 +624,7 @@ def test_select_candidates_honors_excluded_dois_and_titles():
     }
     selected_candidate = {
         "doi": "10.1016/j.engappai.2026.115471",
-        "title": "Feature selection methods on deep learning algorithms for time series forecasting",
+        "title": "Feature selection methods on deep learning algorithms for stock price forecasting",
         "publication_date": "2026-06-25",
         "accepted_by_rule": True,
     }
@@ -565,7 +648,7 @@ def test_select_candidates_honors_excluded_dois_and_titles():
     assert [candidate["doi"] for candidate in selected_with_exclusion] == ["10.1016/j.engappai.2026.115471"]
 
 
-def test_discover_daily_mix_selects_seven_latest_then_three_nonduplicate_classics(monkeypatch):
+def test_discover_daily_mix_selects_eleven_latest_then_four_nonduplicate_classics(monkeypatch):
     calls = []
 
     def make_candidate(doi, title, mode, family, venue, bucket="ccf-a"):
@@ -585,18 +668,23 @@ def test_discover_daily_mix_selects_seven_latest_then_three_nonduplicate_classic
         calls.append(kwargs)
         if kwargs["mode"] == "latest":
             return [
-                make_candidate("10.1000/latest-data1", "Latest time series forecasting data conference paper", "latest", "ccf-a-data-conf", "KDD"),
-                make_candidate("10.1000/latest-data2", "Latest temporal prediction graph Web Conference paper", "latest", "ccf-a-data-conf", "The Web Conference"),
+                make_candidate("10.1000/latest-data1", "Latest financial time series forecasting data conference paper", "latest", "ccf-a-data-conf", "KDD"),
+                make_candidate("10.1000/latest-data2", "Latest stock prediction graph Web Conference paper", "latest", "ccf-a-data-conf", "The Web Conference"),
+                make_candidate("10.1000/latest-data3", "Latest multi-agent financial forecasting ICDE paper", "latest", "ccf-a-data-conf", "ICDE"),
                 make_candidate("10.1000/latest-ai1", "Latest multivariate time series forecasting AAAI paper", "latest", "ccf-a-ai-ml-conf", "AAAI"),
                 make_candidate("10.1000/latest-ai2", "Latest time series foundation model ICLR paper", "latest", "ccf-a-ai-ml-conf", "ICLR"),
+                make_candidate("10.1000/latest-ai3", "Latest multi-agent reinforcement learning portfolio trading NeurIPS paper", "latest", "ccf-a-ai-ml-conf", "NeurIPS"),
                 make_candidate("10.1000/latest-journal1", "Latest TKDE graph time series forecasting paper", "latest", "ccf-a-journal", "IEEE Transactions on Knowledge and Data Engineering"),
-                make_candidate("10.1000/latest-journal2", "Latest International Journal of Forecasting time series paper", "latest", "cas-top-journal", "International Journal of Forecasting", bucket="cas-top-q1-q2"),
+                make_candidate("10.1000/latest-journal2", "Latest International Journal of Forecasting financial time series paper", "latest", "cas-top-journal", "International Journal of Forecasting", bucket="cas-top-q1-q2"),
                 make_candidate("10.1000/latest-journal3", "Latest TNNLS multivariate time series forecasting paper", "latest", "ccf-a-journal", "IEEE Transactions on Neural Networks and Learning Systems"),
+                make_candidate("10.1000/latest-journal4", "Latest TPAMI time series representation learning paper", "latest", "ccf-a-journal", "IEEE Transactions on Pattern Analysis and Machine Intelligence"),
+                make_candidate("10.1000/latest-journal5", "Latest Information Sciences financial multi-agent time series paper", "latest", "cas-top-journal", "Information Sciences", bucket="cas-top-q1-q2"),
             ]
         return [
             make_candidate("10.2000/classic-journal", "Classic TKDE time series forecasting graph paper", "classic", "ccf-a-journal", "IEEE Transactions on Knowledge and Data Engineering"),
             make_candidate("10.2000/classic-ai", "Classic ICML time series uncertainty forecasting paper", "classic", "ccf-a-ai-ml-conf", "ICML"),
-            make_candidate("10.2000/classic-data", "Classic KDD time series forecasting graph paper", "classic", "ccf-a-data-conf", "KDD"),
+            make_candidate("10.2000/classic-data", "Classic KDD financial time series forecasting graph paper", "classic", "ccf-a-data-conf", "KDD"),
+            make_candidate("10.2000/classic-extra", "Classic multi-agent portfolio trading foundation paper", "classic", "ccf-a-ai-ml-conf", "NeurIPS"),
         ]
 
     monkeypatch.setattr(literature_radar, "discover_raw_candidates", fake_discover_raw_candidates)
@@ -607,17 +695,17 @@ def test_discover_daily_mix_selects_seven_latest_then_three_nonduplicate_classic
         to_date=date(2026, 6, 27),
         per_topic=10,
         rules=load_default_venue_rules(),
-        latest_limit=7,
-        classic_limit=3,
+        latest_limit=11,
+        classic_limit=4,
     )
 
     assert [call["mode"] for call in calls] == ["latest", "classic"]
-    assert [candidate["selection_mode"] for candidate in selected] == ["latest"] * 7 + ["classic"] * 3
-    assert len({candidate["doi"] for candidate in selected}) == 10
-    groups = [literature_radar.source_family_group(candidate) for candidate in selected[:7]]
-    assert groups.count("ccf-a-data-conf") == 2
-    assert groups.count("ccf-a-ai-ml-conf") == 2
-    assert groups.count("journal") == 3
+    assert [candidate["selection_mode"] for candidate in selected] == ["latest"] * 11 + ["classic"] * 4
+    assert len({candidate["doi"] for candidate in selected}) == 15
+    groups = [literature_radar.source_family_group(candidate) for candidate in selected[:11]]
+    assert groups.count("ccf-a-data-conf") == 3
+    assert groups.count("ccf-a-ai-ml-conf") == 3
+    assert groups.count("journal") == 5
 
 
 def test_write_report_is_chinese_and_includes_pdf_without_reference_manager_status(tmp_path):
@@ -697,10 +785,17 @@ def test_write_obsidian_copy_creates_report_and_per_paper_cards(tmp_path):
         }
     ]
 
+    write_interactive_html(project_dir, candidates, build_run_status(candidates))
+    (project_dir / "文献雷达阅读版.pdf").write_bytes(b"%PDF-1.4\n")
+    write_email_summary(project_dir, candidates, build_run_status(candidates))
     target = write_obsidian_copy(tmp_path / "vault", report_path, project_dir, candidates, "2026-06-27")
 
     assert target == tmp_path / "vault" / "每日自动爬取" / "2026-06-27"
     assert (target / "文献雷达汇报.md").exists()
+    assert (target / "文献雷达交互报告.html").exists()
+    assert (target / "文献雷达阅读版.pdf").exists()
+    assert (target / "邮件执行摘要.md").exists()
+    assert (target / "文献批注.md").exists()
     assert (target / "_运行数据" / "digest.md").exists()
     assert (target / "_运行数据" / "candidates.json").exists()
     assert not (target / "digest.md").exists()
@@ -733,3 +828,153 @@ def test_maybe_decompress_response_handles_gzip_ojs_html():
     assert maybe_decompress_response(gzip.compress(html), "text/html; charset=utf-8").startswith(b"<a href")
 
 
+def test_default_topics_cover_finllm_agentic_quant_research_line():
+    joined = "\n".join(literature_radar.DEFAULT_TOPICS).lower()
+
+    for keyword in (
+        "financial large language models",
+        "multi-agent financial trading",
+        "alpha mining",
+        "cross-sectional quantitative trading",
+        "risk-aware portfolio management",
+        "memory reflection trading agents",
+        "tool-augmented multimodal financial agents",
+        "regime-aware factor selection",
+        "factor-to-execution closed-loop",
+        "live trading evaluation",
+    ):
+        assert keyword in joined
+
+
+def test_domain_relevance_recognizes_finllm_alpha_and_execution_scope():
+    candidates = [
+        {"title": "LLM-driven alpha mining and factor discovery for quantitative investment"},
+        {"title": "Regime-aware factor selection with risk-constrained portfolio execution"},
+        {"title": "Memory and reflection trading agents with live trading evaluation"},
+    ]
+
+    assert all(literature_radar.domain_relevance_score(item) >= 4 for item in candidates)
+
+
+def test_weekday_focus_small_limit_still_covers_every_sunday_venue():
+    topics = build_weekday_focus_topics(date(2026, 7, 12), max_topics=6)
+
+    assert len(topics) == 6
+    assert all(any(topic.startswith(venue) for topic in topics) for venue in weekday_focus_venues(date(2026, 7, 12)))
+
+
+def test_parse_args_accepts_weekday_topic_limit():
+    args = literature_radar.parse_args(["--max-weekday-topics", "6"])
+
+    assert args.max_weekday_topics == 6
+
+
+def test_expanded_summary_prefers_candidate_pdf_based_summary_fields():
+    candidate = {
+        "title": "Accepted FinLLM paper",
+        "summary_zh": {
+            "one_line": "来自 PDF 的中文摘要。",
+            "innovation": "来自 PDF 的创新。",
+            "method_detail": "来自 PDF 的方法。",
+            "experiments": "来自 PDF 的实验。",
+            "findings": "来自 PDF 的结论。",
+            "limitations": "来自 PDF 的局限。",
+            "inspiration": "来自 PDF 的启发。",
+            "future_work": "来自 PDF 的未来工作。",
+            "relation": "来自 PDF 的课题关系。",
+        },
+    }
+
+    summary = literature_radar.expanded_paper_summary_zh(candidate)
+    assert summary["one_line"] == "来自 PDF 的中文摘要。"
+    assert summary["method_detail"] == "来自 PDF 的方法。"
+
+
+def test_research_priority_puts_financial_multi_agent_before_supporting_time_series():
+    financial_multi_agent = {"title": "Multi-agent financial trading with portfolio risk control"}
+    finance_core = {"title": "LLM-driven alpha factor discovery for quantitative investment"}
+    general_multi_agent = {"title": "Memory and communication for collaborative LLM agents"}
+    financial_time_series = {"title": "Financial time series forecasting with transformers"}
+    general_time_series = {"title": "A foundation model for multivariate time series forecasting"}
+
+    assert research_priority_tier(financial_multi_agent) == 0
+    assert research_priority_tier(finance_core) == 1
+    assert research_priority_tier(general_multi_agent) == 2
+    assert research_priority_tier(financial_time_series) == 3
+    assert research_priority_tier(general_time_series) == 3
+    assert research_priority_label(financial_multi_agent).startswith("P0")
+
+
+def test_sort_candidates_prefers_research_priority_before_recency():
+    candidates = [
+        {"title": "New time series forecasting paper", "publication_date": "2026-07-01", "venue_bucket": "ccf-a"},
+        {"title": "Older multi-agent financial trading paper", "publication_date": "2025-07-01", "venue_bucket": "ccf-a"},
+    ]
+
+    ordered = sort_candidates_for_mode(candidates, "latest", allowed_buckets=["ccf-a"])
+
+    assert ordered[0]["title"].startswith("Older multi-agent financial")
+
+
+def test_interactive_html_is_self_contained_and_supports_comments_and_filters(tmp_path):
+    project_dir = tmp_path / "2026-07-13"
+    project_dir.mkdir()
+    candidates = [
+        {
+            "title": "Multi-Agent Financial Trading with Risk Control",
+            "doi": "10.1000/example",
+            "venue": "NeurIPS",
+            "year": 2026,
+            "selection_mode": "latest",
+            "accepted_by_rule": True,
+            "summary_zh": {
+                "one_line": "研究金融多智能体风险控制。",
+                "innovation": "把协作决策和CVaR统一起来。",
+                "method_detail": "由分析师、交易员和风险经理协作。",
+                "experiments": "在股票市场滚动回测。",
+                "findings": "费用后风险调整收益提升。",
+                "limitations": "尚未进行实盘验证。",
+                "inspiration": "可作为风险Agent基线。",
+                "future_work": "加入真实滑点。",
+                "relation": "直接对应金融多智能体主线。",
+            },
+        }
+    ]
+
+    html_path = write_interactive_html(project_dir, candidates, build_run_status(candidates))
+    text = html_path.read_text(encoding="utf-8")
+
+    assert "Multi-Agent Financial Trading with Risk Control" in text
+    assert "<h1>文献雷达</h1>" in text
+    assert "检索日期" in text
+    assert "本次检索所用关键词" in text
+    assert "YWZ 文献雷达" not in text
+    assert "accepted-only" not in text
+    assert 'id="searchInput"' in text
+    assert "localStorage" in text
+    assert "exportCommentsMarkdown" in text
+    assert "文献批注" in text
+    assert "https://cdn" not in text
+
+
+def test_email_summary_is_shorter_than_full_report_and_highlights_top_papers(tmp_path):
+    project_dir = tmp_path / "2026-07-13"
+    project_dir.mkdir()
+    candidates = [
+        {
+            "title": "Multi-Agent Financial Trading with Risk Control",
+            "venue": "NeurIPS",
+            "year": 2026,
+            "selection_mode": "latest",
+            "domain_relevance_score": 20,
+            "summary_zh": {"one_line": "连接多智能体交易与风险控制。", "relation": "主线论文。"},
+        }
+    ]
+    report = write_report(project_dir, candidates, build_run_status(candidates))
+    summary = write_email_summary(project_dir, candidates, build_run_status(candidates))
+
+    summary_text = summary.read_text(encoding="utf-8")
+    assert "今日最值得阅读" in summary_text
+    assert "Multi-Agent Financial Trading with Risk Control" in summary_text
+    assert "完整交互报告" in summary_text
+    assert len(summary_text) < len(report.read_text(encoding="utf-8"))

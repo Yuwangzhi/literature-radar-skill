@@ -1,55 +1,74 @@
-# Literature Radar Skill
+# 文献雷达（Literature Radar）
 
-`literature-radar` 是一个 Codex skill，用于按 venue 均衡发现已接收或已发表论文，下载 PDF，生成中文精读报告，归档到 Obsidian 兼容 Markdown，并在需要时发送同一份报告邮件。
+面向研究工作的 Codex Skill：按 venue 分组发现已接收或已发表论文，优先获取官方 PDF，生成中文精读、离线交互 HTML、阅读版 PDF、Obsidian 笔记与邮件执行摘要。
 
-本仓库是公开版，已做匿名化处理：
+![文献雷达交互报告](docs/literature-radar-dashboard.png)
 
-- 不包含个人路径、Obsidian vault 名称、邮箱、用户名、API key、token 或浏览器凭据。
-- 不硬编码私有研究方向，默认检索词只提供通用时序数据示例。
-- 用户应在运行时提供自己的 scope，或在本地配置文件中修改 topic。
-- arXiv 默认只作为发现线索；最终入选论文必须有 accepted、early-access、proceedings、DOI/publisher 或官方 venue 证据。
+## 核心能力
 
-## 仓库结构
+- **Accepted-only**：只纳入 accepted、proceedings、early-access、online-first 或正式发表论文；arXiv 默认仅作发现线索。
+- **Venue 均衡检索**：按 CCF-A 数据/检索/数据库、AI/ML/NLP、CCF-A/CAS Top 期刊等 venue group 分布式生成 query，并限制同一 venue 的入选数量。
+- **研究优先级**：内置可配置的金融 × 多智能体 preset，也支持在 `config.local.toml` 或 CLI 中替换为任意研究 scope。
+- **PDF 深度阅读**：围绕 Abstract、Introduction、Method、Experiments、Results、Conclusion/Limitations 生成结构化中文精读。
+- **三层阅读产物**：邮件执行摘要适合快速扫读；PDF 适合连续阅读和打印；HTML 适合检索、筛选、批注与研究管理。
+- **Obsidian 归档**：日报、论文卡片、交互 HTML、阅读版 PDF、批注模板和运行数据写入同一日期目录。
+- **离线交互**：HTML 不依赖 CDN，支持全文搜索、优先级/阅读状态筛选、排序、展开折叠、收藏、阅读状态、逐篇批注、Markdown/JSON 导入导出。
+
+## 输出结构
 
 ```text
-literature-radar-skill/
-├── README.md
-├── LICENSE
-└── literature-radar/
-    ├── SKILL.md
-    ├── config.example.toml
-    ├── agents/
-    ├── references/
-    ├── scripts/
-    └── tests/
+<output>/<YYYY-MM-DD>/
+├── candidates.json
+├── refs_raw.json
+├── refs_validated.json
+├── digest.md
+├── download_report.csv
+├── 文献雷达汇报.md
+├── 邮件执行摘要.md
+├── 文献雷达交互报告.html
+├── 文献雷达阅读版.pdf
+├── 文献批注.md
+└── pdfs/
 ```
 
-## 安装
+其中：
 
-把 skill 目录复制到 Codex 的 skills 目录：
+- `邮件执行摘要.md`：邮件正文，包含本次结果、主题分布、最值得阅读论文和阻塞项。
+- `文献雷达交互报告.html`：完整离线阅读与批注界面。
+- `文献雷达阅读版.pdf`：由同一份 HTML 的打印样式生成，适合附件、平板阅读和打印。
+- `文献雷达汇报.md`：Obsidian 中长期可检索的完整正文。
+- `文献批注.md`：持久化批注入口；HTML 中的浏览器批注可导出后合并到这里。
+
+## 安装
 
 ```powershell
 Copy-Item -Recurse -Force .\literature-radar "$HOME\.codex\skills\literature-radar"
 ```
 
-然后重启或刷新 Codex，让 skill 列表重新加载。
+重启或刷新 Codex，使 Skill 列表重新加载。
 
-## 本地配置
+阅读版 PDF 通过 Playwright 调用本机 Chromium/Edge 打印生成；如环境尚未安装 Python Playwright：
 
-从示例配置创建一个本地配置文件：
+```powershell
+python -m pip install playwright
+python -m playwright install chromium
+```
+
+## 配置
 
 ```powershell
 Copy-Item .\literature-radar\config.example.toml .\config.local.toml
 ```
 
-根据自己的环境修改：
+重点配置：
 
-- `[search].topics`：研究范围、关键词或任务方向。
-- `crossref.mailto` 或环境变量 `REF_DOWNLOADER_MAILTO`：Crossref polite pool 邮箱。
-- 机构访问或 SSO 相关提示：只写本地需要的信息，不要提交。
-- SMTP 环境变量：仅在不用 Gmail connector、改用 SMTP 时配置。
+- `[search].topics`：研究主题、任务和关键词。
+- `[search].latest_limit` / `classic_limit`：最新论文和经典论文数量。
+- `[venue_targets]`：venue group 的机器可读规则。
+- `crossref.mailto` 或 `REF_DOWNLOADER_MAILTO`：Crossref polite pool 联系邮箱。
+- SMTP 环境变量：仅在不使用 Gmail connector 时需要。
 
-不要提交 `config.local.toml`。
+`config.local.toml`、凭据、浏览器 profile 和个人 Obsidian 路径不应提交到仓库。
 
 ## 一次性运行
 
@@ -57,24 +76,36 @@ Copy-Item .\literature-radar\config.example.toml .\config.local.toml
 python .\literature-radar\scripts\literature_radar.py `
   --config .\config.local.toml `
   --mode daily `
-  --days 30 `
-  --latest-limit 7 `
-  --classic-limit 3 `
+  --days 1095 `
+  --latest-limit 11 `
+  --classic-limit 4 `
+  --per-topic 120 `
+  --auto-exclude-existing `
   --output-dir .\outputs\literature-radar `
   --project-name "YYYY-MM-DD" `
+  --obsidian-root "<OBSIDIAN_ROOT>" `
+  --obsidian-date "YYYY-MM-DD" `
   --download `
   --auto
 ```
 
-如果需要写入 Obsidian，追加：
+模式：
 
-```powershell
---obsidian-root "<OBSIDIAN_ROOT>" --obsidian-date "YYYY-MM-DD"
-```
+- `daily`：默认日报，按 latest + classic 配额选取并自动去重。
+- `latest`：近期正式论文。
+- `classic`：通过主题相关性过滤后的高影响基础论文。
+- `balanced`：合并 latest 与 classic 候选后去重。
 
-## 定时运行
+## 邮件与自动化
 
-Windows Task Scheduler 辅助脚本：
+推荐让 Codex automation 每天在目标时区运行一次，并优先使用 Gmail connector：
+
+1. 邮件正文使用同一份 `邮件执行摘要.md`。
+2. 至少附带 `文献雷达交互报告.html`、`文献雷达阅读版.pdf`、`文献雷达汇报.md` 和 `candidates.json`。
+3. 在 Gmail 附件容量允许时继续附带论文原始 PDF。
+4. 同一日期只保留一个活动任务和一封主邮件，避免 Windows Task Scheduler 与 Codex automation 重复触发。
+
+Windows Task Scheduler 辅助脚本仍可用于纯本地场景：
 
 ```powershell
 & .\literature-radar\scripts\install_daily_task.ps1 `
@@ -82,53 +113,37 @@ Windows Task Scheduler 辅助脚本：
   -OutputDir ".\outputs\literature-radar" `
   -ObsidianRoot "<OBSIDIAN_ROOT>" `
   -Mode "daily" `
-  -LatestLimit 7 `
-  -ClassicLimit 3 `
+  -LatestLimit 11 `
+  -ClassicLimit 4 `
   -Download `
   -Auto
 ```
 
-如果使用 Codex automation，请在 automation prompt 中明确时区，例如 `Asia/Shanghai`，并要求每次运行都生成同一份 Obsidian Markdown 和邮件正文。
+## 报告规范
 
-## 推荐调用提示词
+每篇论文至少包含：
 
-```text
-调用 $literature-radar，帮我运行或配置一个中文文献雷达。
+- 中文摘要
+- 核心创新
+- 方法细节
+- 实验设置
+- 主要结论
+- 局限性
+- 对未来工作的启发
+- 可延伸 Future Work
+- 与研究课题的关系
 
-我的 scope 是：<用一句话描述研究方向、任务或关键词>。
-默认数量 10 篇，7 latest + 3 classic；默认混合 venue；必须 accepted-only；输出到当前项目 outputs/literature-radar；如提供 Obsidian 路径，则写入 每日自动爬取/YYYY-MM-DD；如配置邮箱或连接器，则邮件正文必须使用同一份 Markdown 报告。
-```
+PDF 无法获取或解析时，必须明确写出“未能阅读全文”及原因，不能把 metadata 摘要伪装成全文精读。
 
-## 输出要求
-
-日报应包含：
-
-- 顶部中文总览表：论文、venue/journal、bucket、年份、PDF、入选原因。
-- accepted-only 说明：排除 rejected、withdrawn、submitted-only、under review 和无接收证据的 arXiv-only 论文。
-- venue 分布说明：CCF-A 会议、非 ACM CCF-A 会议、CCF-A/CAS Top 期刊，以及未满足多样性要求时的原因。
-- 每篇论文之间用 `---` 分隔。
-- 每篇论文包含中文摘要、核心创新、方法细节、实验设置、主要结论、局限性、未来工作和与用户课题的关系。
-
-## 质量检查
-
-运行测试：
+## 开发与验证
 
 ```powershell
-pytest -q .\literature-radar\tests
 python -m py_compile .\literature-radar\scripts\literature_radar.py
+pytest -q .\literature-radar\tests
 ```
 
-发布前做一次敏感信息扫描：
-
-```powershell
-$secretPattern = @'
-gho_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|\bsk-[A-Za-z0-9_-]{20,}|api[_-]?key\s*[:=]\s*['"][^'"]+|secret\s*[:=]\s*['"][^'"]+|password\s*[:=]\s*['"][^'"]+
-'@
-rg -n -i $secretPattern .
-```
-
-预期结果只能是环境变量名称、占位符或文档示例，不能出现真实密钥。
+发布前应扫描个人路径、邮箱、token、API key 和密码；本仓库不包含用户凭据、浏览器 cookie 或机构访问凭证。
 
 ## 许可证
 
-本项目使用 MIT License。仓库中基于 `ref-downloader` 的组件保留其 MIT 许可说明，见 `literature-radar/references/ref-downloader-MIT-LICENSE.txt`。
+MIT License。基于 `ref-downloader` 的组件保留其 MIT 许可说明，见 `literature-radar/references/ref-downloader-MIT-LICENSE.txt`。

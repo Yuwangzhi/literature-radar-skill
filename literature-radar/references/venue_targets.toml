@@ -1,8 +1,15 @@
 [metadata]
-version = "2026-06-27"
-description = "Literature radar target venue list. Search must load this file before discovery, preserve source-family balance, and select accepted/published official versions only."
+version = "2026-07-05"
+description = "Literature Radar target venue list. Search must load this file before discovery, preserve source-family balance, and select accepted/published official versions only."
 priority = ["ccf-a", "cas-top-q1-q2"]
+research_priority = [
+  "P0 finance x multi-agent / agentic quantitative",
+  "P1 finance / FinLLM / alpha / portfolio / risk / execution",
+  "P2 transferable general multi-agent methods",
+  "P3 financial time-series and general time-series support",
+]
 discovery_only = ["arxiv"]
+core_daily_coverage = ["NeurIPS/NIPS", "WWW/The Web Conference", "ICML", "ICLR"]
 provenance = [
   "CCF official categories: https://www.ccf.org.cn/Academic_Evaluation/By_category/",
   "CCF DM/CS category: https://www.ccf.org.cn/Academic_Evaluation/DM_CS/",
@@ -10,6 +17,15 @@ provenance = [
   "CAS journal partition official site: https://www.fenqubiao.com/",
   "2025 CAS Top reference tables are used only as auxiliary checks, not as the sole truth.",
 ]
+
+[weekday_focus]
+monday = ["TKDE", "TNNLS", "ICML"]
+tuesday = ["KDD", "WWW/The Web Conference", "SIGIR"]
+wednesday = ["NeurIPS/NIPS", "ICLR", "AAAI"]
+thursday = ["TKDE", "TNNLS", "TPAMI"]
+friday = ["ICML", "ICLR", "NeurIPS/NIPS"]
+saturday = ["WWW/The Web Conference", "KDD", "ICDE"]
+sunday = ["NeurIPS/NIPS", "WWW/The Web Conference", "ICML", "ICLR", "TKDE", "TNNLS"]
 
 [groups.ccf-a-data-conf]
 label = "CCF-A data mining / retrieval / database conferences"
@@ -42,14 +58,22 @@ venues = [
   "ICDE",
 ]
 query_terms = [
-  "KDD time series forecasting",
-  "KDD temporal graph neural network",
-  "The Web Conference time series",
-  "WWW temporal graph learning",
-  "SIGIR time series retrieval",
+  "KDD LLM alpha mining factor discovery",
+  "KDD cross-sectional quantitative trading multi-agent",
+  "KDD multi-agent stock market prediction",
+  "KDD financial time series forecasting graph neural network",
+  "The Web Conference tool-augmented multimodal financial agents",
+  "The Web Conference financial time series multi-agent systems",
+  "The Web Conference multi-agent financial forecasting",
+  "The Web Conference LLM agents financial time series",
+  "WWW stock prediction graph",
+  "WWW multi-agent stock market prediction",
+  "WWW financial time series foundation model",
+  "SIGIR financial time series retrieval",
   "SIGMOD time series forecasting database",
   "VLDB time series forecasting database",
-  "ICDE time series forecasting",
+  "ICDE financial time series forecasting",
+  "ICDE multi-agent financial time series",
   "ICDE graph time series forecasting",
 ]
 
@@ -86,18 +110,30 @@ venues = [
   "EMNLP",
 ]
 query_terms = [
-  "AAAI multivariate time series forecasting",
-  "AAAI temporal sequence prediction",
-  "IJCAI time series forecasting",
-  "IJCAI temporal graph neural network",
-  "ICML time series forecasting uncertainty",
-  "ICML time series forecasting foundation model",
-  "NeurIPS time series foundation model",
-  "NeurIPS time series graph",
-  "ICLR time series forecasting transformer",
+  "AAAI multi-agent financial trading LLM agents",
+  "AAAI financial time series multi-agent",
+  "AAAI LLM agents financial forecasting",
+  "AAAI stock prediction time series",
+  "IJCAI financial time series forecasting",
+  "IJCAI multi-agent stock prediction",
+  "IJCAI stock prediction graph neural network",
+  "ICML regime-aware factor selection LLM",
+  "ICML financial forecasting foundation model",
+  "ICML financial time series multi-agent systems",
+  "ICML LLM agents financial time series",
+  "ICML multi-agent reinforcement learning portfolio trading",
+  "NeurIPS risk-aware portfolio management CVaR LLM agents",
+  "NeurIPS financial time series graph",
+  "NeurIPS multi-agent financial time series",
+  "NIPS financial time series multi-agent systems",
+  "NeurIPS LLM agents financial time series",
+  "ICLR memory reflection trading agents",
   "ICLR time series foundation model",
-  "ACL temporal data large language model",
-  "EMNLP time series large language model",
+  "ICLR LLM agents financial time series",
+  "ICLR financial time series multi-agent systems",
+  "ICLR multi-agent stock market prediction",
+  "ACL financial time series large language model",
+  "EMNLP stock prediction large language model",
 ]
 
 [groups.ccf-a-journals]
@@ -139,14 +175,21 @@ venues = [
   "ACM Computing Surveys",
 ]
 query_terms = [
-  "TKDE graph time series forecasting",
-  "TKDE time series forecasting",
-  "TNNLS multivariate time series forecasting",
-  "TNNLS time series forecasting neural networks",
+  "TKDE FinLLM alpha mining factor discovery",
+  "TKDE financial time series forecasting",
+  "TKDE financial time series multi-agent systems",
+  "TKDE LLM agents financial time series",
+  "TKDE multi-agent stock market prediction",
+  "TNNLS factor-to-execution closed-loop trading",
+  "TNNLS financial forecasting neural networks",
+  "TNNLS multi-agent financial forecasting",
+  "TNNLS financial time series multi-agent systems",
+  "TNNLS LLM agents financial forecasting",
   "TPAMI time series representation learning",
   "TPAMI graph neural network time series",
-  "IEEE Transactions on Big Data time series",
-  "TAI time series foundation model",
+  "IEEE Transactions on Big Data financial time series",
+  "IEEE Transactions on Big Data multi-agent financial time series",
+  "TAI financial time series foundation model",
   "JMLR time series forecasting uncertainty",
   "ACM Computing Surveys time series forecasting foundation model",
 ]
@@ -178,6 +221,11 @@ patterns = [
   "omega",
   "management science",
   "operations research",
+  "quantitative finance",
+  "journal of financial econometrics",
+  "journal of banking & finance",
+  "journal of banking and finance",
+  "finance research letters",
 ]
 venues = [
   "IEEE TKDE",
@@ -199,21 +247,38 @@ venues = [
   "Omega",
   "Management Science",
   "Operations Research",
+  "Quantitative Finance",
+  "Journal of Financial Econometrics",
+  "Journal of Banking & Finance",
+  "Finance Research Letters",
 ]
 query_terms = [
-  "International Journal of Forecasting deep forecasting time series",
-  "Journal of Forecasting time series deep learning",
+  "International Journal of Forecasting LLM trading agents risk-aware portfolio",
+  "International Journal of Forecasting multi-agent financial time series",
+  "Journal of Forecasting financial time series deep learning",
+  "Journal of Forecasting multi-agent financial forecasting",
   "Information Sciences multivariate time series forecasting",
-  "Expert Systems with Applications time series forecasting deep learning",
-  "Knowledge-Based Systems time series graph neural network",
+  "IEEE TKDE financial time series multi-agent systems",
+  "IEEE TNNLS financial time series multi-agent systems",
+  "Expert Systems with Applications stock price forecasting deep learning",
+  "Expert Systems with Applications multi-agent stock forecasting",
+  "Knowledge-Based Systems financial time series graph neural network",
+  "Knowledge-Based Systems multi-agent financial time series",
   "Pattern Recognition time series representation learning",
   "Neural Networks multivariate time series forecasting",
   "Neurocomputing time series foundation model",
-  "Decision Support Systems time series forecasting machine learning",
-  "EJOR time series forecasting",
-  "Omega operations research time series forecasting",
-  "Management Science machine learning forecasting",
-  "Operations Research time series forecasting",
+  "Decision Support Systems financial forecasting machine learning",
+  "Decision Support Systems multi-agent financial decision making",
+  "EJOR financial forecasting time series",
+  "Omega operations research financial forecasting",
+  "Management Science cross-sectional quantitative trading LLM",
+  "Management Science multi-agent financial markets",
+  "Operations Research time series forecasting finance",
+  "Operations Research multi-agent portfolio trading",
+  "Quantitative Finance live trading evaluation LLM agents",
+  "Journal of Financial Econometrics machine learning forecasting",
+  "Journal of Banking & Finance textual sentiment time series",
+  "Finance Research Letters stock prediction machine learning",
 ]
 
 [groups.arxiv]
@@ -229,10 +294,10 @@ venues = [
   "arXiv",
 ]
 query_terms = [
-  "arXiv time series foundation model",
-  "arXiv temporal graph neural network",
+  "arXiv FinLLM multi-agent financial trading alpha mining",
+  "arXiv financial time series multi-agent",
+  "arXiv LLM multi-agent financial forecasting",
+  "arXiv stock prediction graph neural network",
   "arXiv time series large language model",
   "arXiv multivariate time series anomaly detection",
 ]
-
-

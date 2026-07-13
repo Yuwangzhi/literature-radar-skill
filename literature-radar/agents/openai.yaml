@@ -1,6 +1,4 @@
 interface:
-  display_name: "Literature Radar"
-  short_description: "Venue-balanced Chinese literature radar"
-  default_prompt: "Use $literature-radar with references/executable-prompt.md to run a venue-balanced accepted-only CCF-A/CAS Top literature radar for the user-provided scope: ask preflight questions if scope/time/frequency/count/venue mix are missing, find official PDFs, read each paper, write long Chinese summaries, save to Obsidian 每日自动爬取/YYYY-MM-DD, and send the same Markdown report by Gmail."
-
-
+  display_name: "文献雷达"
+  short_description: "Finance-first multi-agent literature radar"
+  default_prompt: "Use $literature-radar with references/executable-prompt.md to run a venue-balanced accepted-only literature radar. Rank research topics P0 finance x multi-agent, P1 finance/FinLLM/alpha/portfolio/risk/execution, P2 transferable general multi-agent, then P3 financial/general time-series support. Default to 15 papers (11 latest + 4 classic), 08:00 Asia/Shanghai, official PDFs and deep Chinese summaries. Save the canonical Markdown, self-contained interactive HTML, durable comment note, and concise email summary to Obsidian; send the concise summary as the Gmail body with HTML, reading PDF, Markdown, candidates JSON, and available source PDFs attached."

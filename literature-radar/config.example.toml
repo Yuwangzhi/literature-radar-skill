@@ -61,28 +61,58 @@ verified_no_si_dois = []
 # The script expands these base topics with per-venue queries from
 # references/venue_targets.toml before discovery.
 topics = [
-  "time series forecasting machine learning",
-  "temporal data representation learning",
-  "sequential anomaly detection foundation model",
+  "financial time series multi-agent systems",
+  "multi-agent financial time series forecasting",
+  "LLM agents for financial time series",
+  "multi-agent stock market prediction",
+  "multi-agent reinforcement learning portfolio trading",
+  "agent-based financial market modeling time series",
+  "金融时序多智能体",
+  "multi-agent financial trading",
+  "tool-augmented multimodal financial agents",
+  "memory reflection trading agents",
+  "financial large language models FinLLMs",
+  "LLM alpha mining factor discovery",
+  "cross-sectional quantitative trading multi-agent",
+  "risk-aware portfolio management CVaR LLM agents",
+  "regime-aware factor selection",
+  "factor-to-execution closed-loop trading",
+  "live trading evaluation LLM agents",
+  "LLM multi-agent collaboration memory reflection tool use",
+  "multi-agent planning communication coordination",
+  "multi-agent reinforcement learning credit assignment",
+  "LLM multi-agent evaluation benchmark",
+  "financial time series forecasting graph neural network",
+  "financial time series large language model",
+  "stock movement prediction graph model",
+  "time series foundation model forecasting graph learning",
 ]
 days = 14
-limit = 10
-latest_limit = 7
-classic_limit = 3
+limit = 15
+latest_limit = 11
+classic_limit = 4
 per_topic = 120
-# daily: 7 latest papers + 3 classic papers, with automatic duplicate
+# daily: 11 latest papers + 4 classic papers, with automatic duplicate
 # exclusion from Obsidian and prior official outputs.
+# daily also hard-covers NIPS/NeurIPS, WWW/The Web Conference, ICML, and ICLR
+# when accepted official candidates exist, then applies weekday focus rotation:
+# Mon TKDE/TNNLS/ICML; Tue KDD/WWW/SIGIR; Wed NeurIPS/ICLR/AAAI;
+# Thu TKDE/TNNLS/TPAMI; Fri ICML/ICLR/NeurIPS; Sat WWW/KDD/ICDE;
+# Sun NeurIPS/WWW/ICML/ICLR/TKDE/TNNLS.
 # latest: recent accepted/published/early-access papers only
 # classic: highly cited accepted/published foundational papers after domain
 # relevance filtering
 # balanced: query latest and classic pools, then dedupe
-# All modes filter out papers that do not match the configured scope,
+# All modes filter out papers that do not match finance time series,
 # time-series modeling/forecasting, graph models, temporal graphs, LLMs,
-# foundation models, or related task keywords.
+# foundation models, financial time-series multi-agent systems, FinLLM alpha
+# mining/factor discovery, risk-aware portfolios, agent memory/reflection,
+# regime-aware factor selection, or factor-to-execution/live-trading systems.
 mode = "daily"
 allowed_buckets = ["ccf-a", "cas-top-q1-q2"]
 max_per_venue = 2
 max_targeted_topics = 80
+max_weekday_topics = 48
 
 [venue_targets]
 # Canonical source list for CCF-A / CAS Top / arXiv discovery-only leads.
@@ -134,6 +164,8 @@ cas-top-q1-q2 = [
   "international journal of forecasting",
   "journal of forecasting",
   "decision support systems",
+  "quantitative finance",
+  "finance research letters",
 ]
 
 [email]
@@ -145,5 +177,3 @@ cas-top-q1-q2 = [
 #   LITRADAR_SMTP_PASSWORD
 #   LITRADAR_SMTP_FROM
 to = ""
-
-

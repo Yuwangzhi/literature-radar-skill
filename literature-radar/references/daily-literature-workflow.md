@@ -3,8 +3,8 @@
 ## Purpose
 
 Use this workflow when the user wants either latest accepted/published papers or classic
-foundational papers for time series, time-series modeling/forecasting,
-graph models, temporal graphs, and large language models. Do not retrieve
+foundational papers for finance time series, financial time-series multi-agent systems,
+time-series modeling/forecasting, graph models, temporal graphs, and large language models. Do not retrieve
 arbitrary old papers. Prefer official DOI, publisher, journal, and conference
 pages. Accepted-only is mandatory: do not select rejected, withdrawn,
 submitted-only, or under-review papers. ArXiv is only a discovery clue: when an
@@ -30,6 +30,14 @@ papers such as TKDE, TNNLS, IEEE TBD, TPAMI, IJF, JOF, ESWA, KBS, PR, or
 Information Sciences. Include current-year official online/accepted papers up
 to the run date.
 
+Default daily reports should explicitly try to cover **NeurIPS/NIPS**,
+**WWW/The Web Conference**, **ICML**, and **ICLR**. If an accepted official
+candidate for one of these venues is available, include it; if not, record the
+exact attempted queries and shortage/access reason. Additive weekday focus is
+also enabled: Monday TKDE/TNNLS/ICML; Tuesday KDD/WWW/SIGIR; Wednesday
+NeurIPS/ICLR/AAAI; Thursday TKDE/TNNLS/TPAMI; Friday ICML/ICLR/NeurIPS;
+Saturday WWW/KDD/ICDE; Sunday NeurIPS/WWW/ICML/ICLR/TKDE/TNNLS.
+
 ## Pipeline
 
 1. Discover candidates with `scripts/literature_radar.py`.
@@ -40,17 +48,20 @@ to the run date.
    - ArXiv-like records are resolved to published versions when possible.
    - ArXiv-like records are kept only as audit/follow-up records when no
      official accepted version is found; they are not selected by default.
-   - Use `--mode daily` for the normal daily report: 7 newest eligible papers
-     plus 3 classic eligible papers. `daily` mode automatically applies
+   - Use `--mode daily` for the normal daily report: 11 newest eligible papers
+     plus 4 classic eligible papers. `daily` mode automatically applies
      duplicate exclusions from Obsidian and prior official outputs.
    - Use `--mode latest` for newest papers, `--mode classic` for highly cited
      foundational papers, or `--mode balanced` for ad hoc mixed discovery.
    - All modes apply a domain relevance filter before final selection. In
      `classic` mode, high citation count alone is insufficient; the paper must
-     still match time series, time-series forecasting/modeling, graph
+     still match finance time series, time-series forecasting/modeling, graph
      learning, temporal graphs, LLMs, or foundation models.
    - Venue targets come from `references/venue_targets.toml` by default. The
      script generates per-venue-group queries from that file before discovery.
+   - In `daily` mode the script also adds weekday venue-focus queries and
+     rebalances the accepted candidate pool toward NeurIPS/NIPS, WWW, ICML,
+     ICLR, TKDE, and TNNLS according to the weekday focus.
    - If OpenAlex misses venue coverage, supplement with browser/Google Scholar,
      publisher search, DBLP, PMLR, ACM DL, IEEE Xplore landing pages, AAAI/IJCAI
      proceedings, or journal early-access pages. Prefer official versions over
@@ -80,8 +91,8 @@ to the run date.
      Target 1200-2000 Chinese characters per paper when the PDF is available.
 7. Send email if requested.
    - Prefer the Gmail connector for the user's normal self-delivery flow:
-     send the exact Obsidian `文献雷达汇报.md` to `me` and attach the same
-     Markdown file, `candidates.json`, and any downloaded PDFs.
+     send the exact Obsidian `邮件执行摘要.md` to the configured recipient and attach
+     `文献雷达交互报告.html`, `文献雷达阅读版.pdf`, `文献雷达汇报.md`, `candidates.json`, and available downloaded PDFs.
    - Record/check `email_manifest.json` or a SHA256 checksum before sending so
      stale email content is not sent.
    - SMTP secrets must come from environment variables, not config files.
@@ -94,8 +105,8 @@ Dry discovery:
 python "$HOME\.codex\skills\literature-radar\scripts\literature_radar.py" `
   --mode daily `
   --days 14 `
-  --latest-limit 7 `
-  --classic-limit 3 `
+  --latest-limit 11 `
+  --classic-limit 4 `
   --auto-exclude-existing `
   --output-dir "<PROJECT_ROOT>\outputs\literature-radar"
 ```
@@ -137,8 +148,8 @@ Full Obsidian + Gmail-ready run with duplicate exclusions:
 python "$HOME\.codex\skills\literature-radar\scripts\literature_radar.py" `
   --mode daily `
   --days 1095 `
-  --latest-limit 7 `
-  --classic-limit 3 `
+  --latest-limit 11 `
+  --classic-limit 4 `
   --per-topic 120 `
   --auto-exclude-existing `
   --output-dir "<PROJECT_ROOT>\outputs\literature-radar" `
@@ -155,7 +166,7 @@ Send email:
 $env:LITRADAR_SMTP_HOST = "smtp.example.edu"
 $env:LITRADAR_SMTP_PORT = "587"
 $env:LITRADAR_SMTP_USER = "user@example.edu"
-$env:LITRADAR_SMTP_PASSWORD = $env:YOUR_SMTP_APP_PASSWORD
+$env:LITRADAR_SMTP_PASSWORD = "<app password>"
 $env:LITRADAR_SMTP_FROM = "user@example.edu"
 python "$HOME\.codex\skills\literature-radar\scripts\literature_radar.py" `
   --email-to "user@example.edu"
@@ -163,11 +174,15 @@ python "$HOME\.codex\skills\literature-radar\scripts\literature_radar.py" `
 
 ## Scheduling
 
-Use Windows Task Scheduler or Codex automations after the user confirms final
-email and output settings. A reliable scheduled command should use absolute
-paths and environment variables for SMTP secrets.
+Use Codex automations after the user confirms final email and output settings.
+The default schedule is daily at 08:00 in timezone `Asia/Shanghai`. A reliable
+scheduled command should use absolute paths and environment variables for SMTP
+secrets.
 
 Install a Windows scheduled task:
+
+Note: Windows Task Scheduler uses the machine's local OS time. For exact China
+Standard Time delivery, prefer Codex automation with timezone `Asia/Shanghai`.
 
 ```powershell
 & "$HOME\.codex\skills\literature-radar\scripts\install_daily_task.ps1" `
@@ -175,8 +190,8 @@ Install a Windows scheduled task:
   -OutputDir "<PROJECT_ROOT>\outputs\literature-radar" `
   -ObsidianRoot "<OBSIDIAN_ROOT>" `
   -Mode "daily" `
-  -LatestLimit 7 `
-  -ClassicLimit 3 `
+  -LatestLimit 11 `
+  -ClassicLimit 4 `
   -PerTopic 120 `
   -Download `
   -Auto
@@ -193,9 +208,9 @@ Install a Windows scheduled task:
   主要结论、局限性、对我未来工作的启发、可延伸 Future Work、和我课题的关系。
 - Per-paper cards remain under `论文卡片/`, but the daily report must be readable
   standalone.
-- The email body must be byte-identical or content-identical to the Obsidian
-  report file; send it through Gmail with `body_file` and attach the same
-  Markdown report, candidates JSON, and PDFs.
+- Use the Obsidian `邮件执行摘要.md` as the Gmail `body_file`. Attach
+  `文献雷达交互报告.html`, `文献雷达阅读版.pdf`, `文献雷达汇报.md`, candidates JSON, and available source PDFs. The HTML is the complete interactive reading view; Markdown remains the durable
+  Obsidian source.
 
 ## Operational Notes
 
@@ -206,5 +221,3 @@ Install a Windows scheduled task:
   project. Existing downloaded PDFs are skipped.
 - Reference-manager collection management is outside this workflow. Keep the
   skill focused on discovery, PDF reading, Obsidian output, and Gmail delivery.
-
-

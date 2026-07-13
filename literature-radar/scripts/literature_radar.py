@@ -1903,9 +1903,17 @@ def write_report(
     candidates: list[dict[str, Any]],
     run_status: dict[str, Any] | None = None,
 ) -> Path:
-    today = date.today().isoformat()
+    today = _project_report_date(project_dir)
     run_status = run_status or build_run_status(candidates)
     rows = read_download_report(project_dir)
+    venue_counts: dict[str, int] = {}
+    for candidate in candidates:
+        venue = str(candidate.get("venue") or "未标注 venue")
+        venue_counts[venue] = venue_counts.get(venue, 0) + 1
+    venue_distribution = "；".join(
+        f"{venue} {count} 篇"
+        for venue, count in sorted(venue_counts.items(), key=lambda item: (-item[1], item[0]))
+    )
     downloaded = []
     missing = []
     for candidate in candidates:
@@ -1924,6 +1932,8 @@ def write_report(
         "- 交互版报告：[打开文献雷达交互报告](文献雷达交互报告.html)",
         "- 个人批注：[打开文献批注](文献批注.md)",
         f"- 入选论文：{len(candidates)} 篇",
+        "- 正式版本口径：仅纳入已有 accepted、proceedings、early-access、online-first 或正式发表证据的论文；arXiv 仅作为同一篇正式论文的全文阅读镜像。",
+        f"- Venue 分布：{venue_distribution or '本次无入选论文'}。",
         f"- 配额状态：请求 {run_status['requested_latest']} 篇最新论文 + {run_status['requested_classic']} 篇经典论文；实际入选 {run_status['selected_latest']} 篇最新论文 + {run_status['selected_classic']} 篇经典论文。",
     ]
     for key in ("latest_shortfall", "classic_shortfall"):
@@ -2069,6 +2079,7 @@ def write_email_summary(
         f"- **P1 金融/FinLLM/Alpha/组合**：{tier_counts[1]} 篇",
         f"- **P2 通用多智能体**：{tier_counts[2]} 篇",
         f"- **P3 金融时序/通用时序支撑**：{tier_counts[3]} 篇",
+        f"- **P4 低优先级外围**：{tier_counts[4]} 篇",
         "",
         "## 今日最值得阅读",
         "",
@@ -2134,7 +2145,7 @@ button,input,select,textarea{font:inherit}.hero{background:radial-gradient(circl
 .toolbar{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:10px 2px;background:rgba(244,246,248,.94);backdrop-filter:blur(10px)}.toolbar b{font-size:18px}.toolbar span{color:var(--muted);font-size:13px}.paper-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;margin-bottom:16px;box-shadow:0 3px 14px rgba(23,32,51,.05);overflow:hidden;transition:border-color .18s,box-shadow .18s,transform .18s}.paper-card:hover{border-color:#c7d7fe;box-shadow:0 8px 24px rgba(23,32,51,.08)}.paper-head{padding:20px;display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:start;cursor:pointer}.paper-head:focus-visible{outline:3px solid #84adff;outline-offset:-3px}.num{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#eef4ff;color:#1849a9;font-weight:800}.paper-head h2{font-size:20px;line-height:1.35;margin:0 0 8px}.meta{color:var(--muted);font-size:13px}.badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.badge{padding:3px 8px;border-radius:99px;background:#f2f4f7;color:#344054;font-size:12px}.badge.p0{background:#f4ebff;color:#6941c6}.badge.p1{background:#ecfdf3;color:#067647}.badge.missing{background:#fff6ed;color:#b54708}.favorite{border:1px solid var(--line);background:#fff;border-radius:10px;width:38px;height:38px;cursor:pointer;font-size:19px;transition:all .15s}.favorite.active{color:#f79009;background:#fffaeb}.chevron{display:inline-block;margin-left:8px;color:#98a2b3;transition:transform .22s}.paper-card.open .chevron{transform:rotate(180deg)}
 .paper-collapse{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s ease;border-top:1px solid transparent}.paper-body{min-height:0;overflow:hidden;padding:0 22px;opacity:0;transition:opacity .18s,padding .24s}.paper-card.open .paper-collapse{grid-template-rows:1fr;border-top-color:var(--line)}.paper-card.open .paper-body{padding:22px;opacity:1}.takeaway{border-left:4px solid var(--accent);background:#f5f8ff;padding:14px 16px;border-radius:0 12px 12px 0;margin-bottom:18px}.section-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.section{border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff}.section h3{font-size:14px;margin:0 0 7px;color:#344054}.section p{margin:0;white-space:pre-wrap}.links{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.links a{color:#1849a9;text-decoration:none;background:#eef4ff;padding:7px 10px;border-radius:9px}.note-box{margin-top:18px;padding:16px;border-radius:14px;background:#f9fafb;border:1px solid var(--line)}.note-grid{display:grid;grid-template-columns:180px 1fr;gap:12px}.note-box textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}.note-box select{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff}.saved{font-size:12px;color:var(--good);margin-top:6px}.empty{background:#fff;border:1px dashed var(--line);padding:40px;text-align:center;border-radius:16px;color:var(--muted)}.to-top{position:fixed;right:22px;bottom:22px;width:44px;height:44px;border:0;border-radius:50%;background:#101828;color:#fff;box-shadow:var(--shadow);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}.to-top.show{opacity:1;pointer-events:auto}
 @media(max-width:900px){.hero-top{grid-template-columns:1fr;gap:22px}.run-context{text-align:left;justify-self:start}.query-chips{justify-content:flex-start}.metrics{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.sidebar{position:static}.section-grid{grid-template-columns:1fr}.paper-head{grid-template-columns:40px 1fr}.favorite{grid-column:2;justify-self:end}.note-grid{grid-template-columns:1fr}}
-@media print{@page{size:A4;margin:15mm 14mm 16mm}html,body{background:#fff!important}.sidebar,.favorite,.note-box,.to-top,.toolbar{display:none!important}.layout{display:block;max-width:none;padding:0}.hero{background:#fff!important;color:#101828;padding:0;min-height:250mm;display:flex;flex-direction:column;justify-content:center}.hero-top{grid-template-columns:1fr 1fr}.hero h1{font-size:34pt}.run-label,.run-date,.query-label{font-size:24pt}.query-chip{color:#344054;border-color:#d0d5dd;background:#f8fafc}.metric{border-color:#d0d5dd;background:#fff}.metric span{color:#667085}.paper-card{box-shadow:none;border-color:#d0d5dd;break-before:page}.paper-collapse{display:block!important}.paper-body{overflow:visible;opacity:1!important;padding:18px!important}.section{break-inside:avoid}.paper-head{cursor:default}.chevron{display:none}}
+@media print{@page{size:A4;margin:15mm 14mm 16mm}html,body{background:#fff!important}.sidebar,.favorite,.note-box,.to-top,.toolbar,.links{display:none!important}.layout{display:block;max-width:none;padding:0}.hero{background:#fff!important;color:#101828;padding:0;min-height:250mm;display:flex;flex-direction:column;justify-content:center}.hero-top{grid-template-columns:1fr 1fr}.hero h1{font-size:34pt}.run-label,.run-date,.query-label{font-size:24pt}.query-chip{color:#344054;border-color:#d0d5dd;background:#f8fafc}.metric{border-color:#d0d5dd;background:#fff}.metric span{color:#667085}.paper-card{box-shadow:none;border-color:#d0d5dd;break-before:page}.paper-collapse{display:block!important}.paper-body{overflow:visible;opacity:1!important;padding:18px!important}.section{break-inside:avoid}.paper-head{cursor:default}.chevron{display:none}}
 </style>
 </head>
 <body>

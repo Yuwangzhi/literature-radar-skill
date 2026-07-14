@@ -103,7 +103,16 @@ python .\literature-radar\scripts\literature_radar.py `
 1. 邮件正文使用同一份 `邮件执行摘要.md`。
 2. 至少附带 `文献雷达交互报告.html`、`文献雷达阅读版.pdf`、`文献雷达汇报.md` 和 `candidates.json`。
 3. 在 Gmail 附件容量允许时继续附带论文原始 PDF。
-4. 同一日期只保留一个活动任务和一封主邮件，避免 Windows Task Scheduler 与 Codex automation 重复触发。
+4. 多个收件人使用同一封邮件的 `To` 列表，不要为每个收件人分别发送。
+5. 同一日期只保留一个活动任务和一封主邮件，避免 Windows Task Scheduler 与 Codex automation 重复触发。
+
+SMTP 路径支持重复传入 `--email-to`，也支持逗号或分号分隔：
+
+```powershell
+python .\literature-radar\scripts\literature_radar.py `
+  --email-to "owner@example.com" `
+  --email-to "second@example.com"
+```
 
 Windows Task Scheduler 辅助脚本仍可用于纯本地场景：
 

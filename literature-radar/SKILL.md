@@ -138,7 +138,8 @@ python "<SKILL_DIR>\scripts\literature_radar.py" `
 The Obsidian target is always:
 `<OBSIDIAN_ROOT>\每日自动爬取\YYYY-MM-DD\`.
 After the script succeeds, send the exact same
-`邮件执行摘要.md` file with the Gmail connector to the configured recipient, attaching
+`邮件执行摘要.md` file with the Gmail connector in one message to all configured
+recipients, attaching
 `文献雷达交互报告.html`, `文献雷达阅读版.pdf`, `文献雷达汇报.md`, `candidates.json`, and available downloaded PDFs. Record or check the body and attachment checksums before sending stale
 content.
 
@@ -213,7 +214,9 @@ modifying publisher-specific rules.
 
 ## Email
 
-`literature_radar.py` sends email only when `--email-to` is provided. SMTP
+`literature_radar.py` sends email only when `--email-to` is provided. Repeat
+`--email-to` or pass comma/semicolon-separated addresses to send one message to
+multiple recipients; recipients are deduplicated case-insensitively. SMTP
 secrets must come from environment variables:
 
 - `LITRADAR_SMTP_HOST`
@@ -222,8 +225,12 @@ secrets must come from environment variables:
 - `LITRADAR_SMTP_PASSWORD`
 - `LITRADAR_SMTP_FROM`
 
-When the Gmail connector is available, prefer Gmail self-delivery instead of
-SMTP: send the Obsidian `邮件执行摘要.md` to the configured recipient and attach the interactive HTML, print-friendly `文献雷达阅读版.pdf`, canonical Markdown report, `candidates.json`, and available source PDFs.
+When the Gmail connector is available, prefer Gmail delivery instead of SMTP:
+send one message to all configured recipients using the Obsidian `邮件执行摘要.md`
+as the body, and attach the interactive HTML, print-friendly `文献雷达阅读版.pdf`,
+canonical Markdown report, `candidates.json`, and available source PDFs. A
+successful multi-recipient send counts as one delivery; never send one copy per
+recipient.
 
 ## References
 

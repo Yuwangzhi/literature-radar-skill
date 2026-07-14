@@ -869,6 +869,38 @@ def test_parse_args_accepts_weekday_topic_limit():
     assert args.max_weekday_topics == 6
 
 
+def test_email_recipients_support_repeated_and_delimited_values():
+    args = literature_radar.parse_args(
+        [
+            "--email-to",
+            "owner@example.com, second@example.com",
+            "--email-to",
+            "OWNER@example.com;third@example.com",
+        ]
+    )
+
+    assert literature_radar.normalize_email_recipients(args.email_to) == [
+        "owner@example.com",
+        "second@example.com",
+        "third@example.com",
+    ]
+
+
+def test_email_manifest_records_all_recipients(tmp_path):
+    body = tmp_path / "邮件执行摘要.md"
+    body.write_text("summary", encoding="utf-8")
+
+    manifest_path = literature_radar.write_email_manifest(
+        tmp_path,
+        body,
+        [],
+        ["owner@example.com", "second@example.com"],
+    )
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    assert manifest["recipients"] == ["owner@example.com", "second@example.com"]
+
+
 def test_expanded_summary_prefers_candidate_pdf_based_summary_fields():
     candidate = {
         "title": "Accepted FinLLM paper",

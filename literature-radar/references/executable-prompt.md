@@ -23,7 +23,7 @@ queries from that scope.
    - 期刊优先：更多 CAS Top/Q1/Q2 或 CCF-A 期刊，仍保留高质量会议。
 6. 候选来源清单：必须读取 skill 的 references/venue-targets.md 和 references/venue_targets.toml，并向我简要展示可选来源组：CCF-A 数据/检索/数据库会议、CCF-A AI/ML/NLP 会议、CCF-A 期刊、CAS Top/Q1/Q2 期刊、arXiv 发现线索。
 7. 输出位置：Obsidian 默认写入“文献雷达/每日自动爬取/YYYY-MM-DD”；output 默认写入当前项目下的 outputs/literature-radar，除非我指定其他路径。
-8. Email：默认用 Gmail 发给 me。邮件正文必须使用同一份 Obsidian 文献雷达汇报.md，并附 Markdown、candidates.json 和 PDFs。
+8. Email：默认用 Gmail 单封发送给所有已配置收件人。邮件正文必须使用同一份 Obsidian 文献雷达汇报.md，并附 Markdown、candidates.json 和 PDFs。多个收件人不能拆成多封。
 
 执行硬规则：
 1. 必须使用 literature-radar skill；先读取 SKILL.md、references/daily-literature-workflow.md、references/venue-targets.md、references/venue_targets.toml、references/report-standard.md。
@@ -52,7 +52,7 @@ queries from that scope.
 调用 $literature-radar，按 references/executable-prompt.md 的 Universal Invocation Prompt 执行一次。
 
 我的 scope 是：<用一句话描述研究方向、任务或关键词>。
-默认数量 10 篇，默认混合 venue，必须 accepted-only，输出到当前项目 outputs/literature-radar，并写入 Obsidian 每日自动爬取/YYYY-MM-DD，同时用 Gmail 发给 me。
+默认数量 10 篇，默认混合 venue，必须 accepted-only，输出到当前项目 outputs/literature-radar，并写入 Obsidian 每日自动爬取/YYYY-MM-DD，同时用 Gmail 单封发给所有已配置收件人。
 ```
 
 ## Daily Automation Shortcut
@@ -67,7 +67,7 @@ queries from that scope.
 - 数量：默认 10 篇，7 latest + 3 classic。
 - venue 偏好：混合均衡 / 会议优先 / 期刊优先。
 - 输出：Obsidian 每日自动爬取/YYYY-MM-DD，output 默认当前项目 outputs/literature-radar。
-- Email：默认发给 me。
+- Email：默认单封发给所有已配置收件人。
 
 确认后再创建/更新定时任务；每次运行都要生成 Obsidian 汇报，并用同一份 Markdown 作为 Gmail 正文发送。
 ```

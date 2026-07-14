@@ -169,11 +169,11 @@ cas-top-q1-q2 = [
 ]
 
 [email]
-# literature_radar.py reads SMTP values from environment variables, not from
-# this file, so secrets do not sit in the skill directory:
+# literature_radar.py reads SMTP values from environment variables and
+# recipients from repeatable --email-to flags, not from this file, so secrets
+# and delivery addresses do not sit in the skill directory:
 #   LITRADAR_SMTP_HOST
 #   LITRADAR_SMTP_PORT
 #   LITRADAR_SMTP_USER
 #   LITRADAR_SMTP_PASSWORD
 #   LITRADAR_SMTP_FROM
-to = ""

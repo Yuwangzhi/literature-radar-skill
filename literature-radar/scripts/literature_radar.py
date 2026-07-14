@@ -2574,9 +2574,32 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def write_email_manifest(project_dir: Path, body_path: Path, attachments: Iterable[Path]) -> Path:
+def normalize_email_recipients(values: str | Iterable[str] | None) -> list[str]:
+    """Split, trim, and case-insensitively deduplicate email recipients."""
+    if values is None:
+        return []
+    raw_values = [values] if isinstance(values, str) else list(values)
+    recipients: list[str] = []
+    seen: set[str] = set()
+    for raw in raw_values:
+        for item in re.split(r"[;,]", str(raw)):
+            address = item.strip()
+            key = address.casefold()
+            if address and key not in seen:
+                seen.add(key)
+                recipients.append(address)
+    return recipients
+
+
+def write_email_manifest(
+    project_dir: Path,
+    body_path: Path,
+    attachments: Iterable[Path],
+    recipients: str | Iterable[str] | None = None,
+) -> Path:
     manifest = {
         "created_at": datetime.now().isoformat(timespec="seconds"),
+        "recipients": normalize_email_recipients(recipients),
         "body_file": str(body_path.resolve()),
         "body_sha256": sha256_file(body_path),
         "body_mtime": datetime.fromtimestamp(body_path.stat().st_mtime).isoformat(timespec="seconds"),
@@ -2618,19 +2641,24 @@ def collect_email_attachments(project_dir: Path, body_path: Path) -> list[Path]:
     return attachments
 
 
-def send_digest_email(digest_path: Path, to_addr: str, attachments: Iterable[Path] | None = None) -> None:
+def send_digest_email(
+    digest_path: Path,
+    to_addrs: str | Iterable[str],
+    attachments: Iterable[Path] | None = None,
+) -> None:
     host = os.environ.get("LITRADAR_SMTP_HOST", "")
     port = int(os.environ.get("LITRADAR_SMTP_PORT", "587"))
     username = os.environ.get("LITRADAR_SMTP_USER", "")
     password = os.environ.get("LITRADAR_SMTP_PASSWORD", "")
     from_addr = os.environ.get("LITRADAR_SMTP_FROM", username)
-    if not host or not to_addr or not from_addr:
+    recipients = normalize_email_recipients(to_addrs)
+    if not host or not recipients or not from_addr:
         raise RuntimeError("Email requires LITRADAR_SMTP_HOST, LITRADAR_SMTP_FROM or LITRADAR_SMTP_USER, and --email-to")
 
     msg = EmailMessage()
     msg["Subject"] = f"文献雷达汇报 - {date.today().isoformat()}"
     msg["From"] = from_addr
-    msg["To"] = to_addr
+    msg["To"] = ", ".join(recipients)
     msg.set_content(digest_path.read_text(encoding="utf-8"))
     for path in attachments or []:
         if not path.exists():
@@ -2648,7 +2676,7 @@ def send_digest_email(digest_path: Path, to_addr: str, attachments: Iterable[Pat
         smtp.starttls()
         if username:
             smtp.login(username, password)
-        smtp.send_message(msg)
+        smtp.send_message(msg, to_addrs=recipients)
 
 
 def load_config(path: Path | None) -> dict[str, Any]:
@@ -2686,7 +2714,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--summarize-pdfs", action="store_true", help="Append local PDF-based summaries for already-downloaded PDFs.")
     parser.add_argument("--obsidian-root", type=Path, help="Copy digest and metadata into this Obsidian root/date folder.")
     parser.add_argument("--obsidian-date", default="", help="Date folder name under --obsidian-root. Defaults to today.")
-    parser.add_argument("--email-to", default="", help="Send digest to this address using LITRADAR_SMTP_* env vars.")
+    parser.add_argument(
+        "--email-to",
+        action="append",
+        default=[],
+        help="Email recipient. Repeat the flag or use comma/semicolon-separated addresses for multiple recipients.",
+    )
     return parser.parse_args(argv)
 
 
@@ -2793,10 +2826,11 @@ def main(argv: list[str] | None = None) -> int:
         obsidian_dir = str(obsidian_target)
         email_body_path = obsidian_target / "邮件执行摘要.md"
 
-    if args.email_to:
+    email_recipients = normalize_email_recipients(args.email_to)
+    if email_recipients:
         attachments = collect_email_attachments(project_dir, email_body_path)
-        write_email_manifest(project_dir, email_body_path, attachments)
-        send_digest_email(email_body_path, args.email_to, attachments=attachments)
+        write_email_manifest(project_dir, email_body_path, attachments, email_recipients)
+        send_digest_email(email_body_path, email_recipients, attachments=attachments)
 
     print(json.dumps({"project_dir": str(project_dir), "refs_raw": str(raw_path), "digest": str(digest_path), "interactive_html": str(html_path), "reading_pdf": str(reading_pdf_path), "email_summary": str(email_body_path), "obsidian_report": str((Path(obsidian_dir) / "文献雷达汇报.md") if obsidian_dir else digest_path), "obsidian_dir": obsidian_dir, "count": len(candidates), "excluded_doi_count": len(excluded_dois), "excluded_title_count": len(excluded_titles)}, ensure_ascii=False, indent=2))
     return 0

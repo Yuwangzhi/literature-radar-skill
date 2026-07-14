@@ -121,7 +121,7 @@ Use this compact prompt only when the user has already confirmed all defaults:
 默认输出：
 Obsidian = <OBSIDIAN_ROOT>\每日自动爬取\YYYY-MM-DD
 output = <PROJECT_ROOT>\outputs\literature-radar
-Email = me
+Email = <PRIMARY_RECIPIENT>, <SECONDARY_RECIPIENT>（单封多收件人）
 ```
 
 ## Short One-Off Prompt
@@ -165,7 +165,8 @@ Codex automation because connector tools are available inside Codex.
 Before relying on the automation:
 
 - The Obsidian vault path exists.
-- Gmail connector is connected to `wangzhiy0622@gmail.com`.
+- Gmail connector sends one message to all configured recipients; do not split
+  recipients into separate messages.
 - Codex automation timezone is `Asia/Shanghai`, not the local development
   machine timezone.
 - The first run is checked manually to confirm venue distribution, PDF-based

@@ -91,7 +91,8 @@ Saturday WWW/KDD/ICDE; Sunday NeurIPS/WWW/ICML/ICLR/TKDE/TNNLS.
      Target 1200-2000 Chinese characters per paper when the PDF is available.
 7. Send email if requested.
    - Prefer the Gmail connector for the user's normal self-delivery flow:
-     send the exact Obsidian `邮件执行摘要.md` to the configured recipient and attach
+     send the exact Obsidian `邮件执行摘要.md` in one Gmail message to all
+     configured recipients and attach
      `文献雷达交互报告.html`, `文献雷达阅读版.pdf`, `文献雷达汇报.md`, `candidates.json`, and available downloaded PDFs.
    - Record/check `email_manifest.json` or a SHA256 checksum before sending so
      stale email content is not sent.
@@ -169,8 +170,13 @@ $env:LITRADAR_SMTP_USER = "user@example.edu"
 $env:LITRADAR_SMTP_PASSWORD = "<app password>"
 $env:LITRADAR_SMTP_FROM = "user@example.edu"
 python "$HOME\.codex\skills\literature-radar\scripts\literature_radar.py" `
-  --email-to "user@example.edu"
+  --email-to "owner@example.edu" `
+  --email-to "second@example.edu"
 ```
+
+`--email-to` is repeatable and also accepts comma/semicolon-separated values.
+The SMTP path sends one message with all deduplicated recipients in the `To`
+header and records the full recipient list in `email_manifest.json`.
 
 ## Scheduling
 

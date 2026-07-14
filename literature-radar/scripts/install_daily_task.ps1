@@ -3,7 +3,7 @@ param(
   [string]$Time = "08:00",
   [string]$OutputDir = ".\outputs\literature-radar",
   [string]$ObsidianRoot = "",
-  [string]$EmailTo = "",
+  [string[]]$EmailTo = @(),
   [string]$Config = "",
   [string]$Mode = "daily",
   [int]$Days = 1095,
@@ -50,8 +50,10 @@ if ($Download) {
 if ($Auto) {
   $ArgsList += "--auto"
 }
-if ($EmailTo) {
-  $ArgsList += @("--email-to", "`"$EmailTo`"")
+foreach ($Recipient in $EmailTo) {
+  if ($Recipient) {
+    $ArgsList += @("--email-to", "`"$Recipient`"")
+  }
 }
 
 $RunnerPath = Join-Path $OutputDir "run-literature-radar.cmd"

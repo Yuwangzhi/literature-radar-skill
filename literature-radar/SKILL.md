@@ -54,7 +54,7 @@ depend on the upstream GitHub repository for normal operation.
 - Do not return arbitrary old papers. The radar should select either genuinely
   recent accepted/published papers or domain-recognized classic/foundational
   papers.
-- Support three selection modes:
+- Support four selection modes:
   - `daily`: the default daily report shape, exactly 11 latest papers plus 4
     classic papers when enough eligible non-duplicate candidates exist.
   - `latest`: recent accepted/published papers, sorted by publication date.

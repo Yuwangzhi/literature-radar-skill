@@ -105,8 +105,7 @@ often work, but timing or selector tuning may be needed for full reliability.
 - **Elsevier**: hot-session automation is strong in interactive mode; the
   popup state machine (v0.3.0) handles most transient `about:blank` /
   unready-button cases. Refs that still hit `manual_pending (elsevier_*)`
-  in `--auto` mode get a single async retry attempt ~60s later — see
-  [architecture.md](architecture.md#auto-mode-manual-retry-queue-v030).
+  in `--auto` mode get a single async retry attempt ~60s later (see the `--auto` section in [ref-downloader-runbook.md](ref-downloader-runbook.md)).
 - **Annual Reviews**: `href="#"` JS-driven navigation is now covered by the
   generic popup/viewer hotpath; no longer requires explicit `target="_blank"`.
 - **Wiley SI**: `downloadSupplement` path has a longer post-challenge wait
@@ -116,7 +115,6 @@ often work, but timing or selector tuning may be needed for full reliability.
 
 ## Adding a publisher
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for the step-by-step process of
-adding a new DOI prefix and download strategy.
+To support a new publisher, add its DOI prefix in `scripts/validate_refs.py` (`PUBLISHER_MAP`) and its URL/selector strategy in `scripts/download_refs.py` (see [ref-downloader-runbook.md](ref-downloader-runbook.md)).
 
 

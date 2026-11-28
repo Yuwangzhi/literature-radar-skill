@@ -205,7 +205,7 @@ cd "<OUTPUT_DIR>"
 python "<SKILL_DIR>/scripts/validate_refs.py" <PROJECT_NAME>
 ```
 
-Also: if `download_refs.py` lacks a `direct_pdf_url` template or `PDF_SELECTORS` entry for the new publisher, add reasonable defaults (use `doi.org/{doi}` for article URL, `a:has-text("PDF")` as a selector fallback). See [CONTRIBUTING.md](../../../CONTRIBUTING.md) for the full add-publisher workflow.
+Also: if `download_refs.py` lacks a `direct_pdf_url` template or `PDF_SELECTORS` entry for the new publisher, add reasonable defaults (use `doi.org/{doi}` for article URL, `a:has-text("PDF")` as a selector fallback). See [supported-publishers.md](supported-publishers.md) for current publisher tiers and strategy patterns.
 
 ---
 
@@ -316,7 +316,7 @@ Cleanup rules:
 |---|---|
 | `No references found` | Crossref didn't deposit reference metadata for that publisher's record; tool can't auto-extract. Tell user. |
 | Edge won't launch | Make sure Edge is fully closed (including background `msedge.exe` in Task Manager); re-run Step 6 |
-| Many `manual_pending` | VPN / campus network not connected, or publisher requires SSO. See [CONTRIBUTING.md](../../../CONTRIBUTING.md) `[institution]` section for SSO host configuration. |
+| Many `manual_pending` | VPN / campus network not connected, or publisher requires SSO. Configure `[institution]` in `config.local.toml` (see [config.example.toml](../config.example.toml)) for SSO host patterns. |
 | Root `download_report.csv` looks stale | If the run was interrupted, use the latest `runs/<timestamp>/events.jsonl` + the project directory's actual files. |
 | Many `failed` in `validated.json` | Transient Crossref API failure; re-run Step 5 (incremental skips already-verified). |
 | DOI extraction returns nothing for a PDF | Ask the user for the DOI directly, or use the publisher landing page title to locate the DOI. |
@@ -325,9 +325,8 @@ Cleanup rules:
 ## See also
 
 - [../SKILL.md](../SKILL.md) — slim agent entry; trigger conditions and primary entry command
-- [../../../README.md](../../../README.md) — human-facing setup and usage
-- [../../../docs/SUPPORTED_PUBLISHERS.md](../../../docs/SUPPORTED_PUBLISHERS.md) — per-publisher download strategy + maturity tier
-- [../../../CONTRIBUTING.md](../../../CONTRIBUTING.md) — adding a new publisher / institution SSO patterns
-- [../config.example.toml](../config.example.toml) — full config schema (now at skill root)
+- [../../README.md](../../README.md) — human-facing setup and usage
+- [supported-publishers.md](supported-publishers.md) — per-publisher download strategy + maturity tier
+- [../config.example.toml](../config.example.toml) — full config schema (including `[institution]` SSO patterns)
 
 
